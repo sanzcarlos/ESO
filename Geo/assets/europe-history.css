@@ -1,0 +1,66 @@
+/* Quiz del mapa de Europa (v5): ventana del historial de pruebas. */
+
+dialog.wide {
+  inline-size: 100%;
+  max-inline-size: min(46rem, calc(100dvw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+.hist-note { margin-block-start: 0; font-size: 0.9rem; color: var(--muted); }
+.hist-summary { font-weight: 700; }
+
+/* ---------- Gráfico de evolución ---------- */
+.hist-chart .chart { display: block; inline-size: 100%; block-size: auto; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .lbl { fill: var(--muted); font-size: 11px; font-family: system-ui, sans-serif; }
+.chart .line { stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .dot { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
+
+@media (forced-colors: active) {
+  .chart .grid { stroke: GrayText; }
+  .chart .lbl { fill: CanvasText; }
+  .chart .line, .chart .dot { stroke: Highlight; }
+}
+
+/* ---------- Tabla de pruebas ---------- */
+.hist-table {
+  max-block-size: 16rem;
+  margin-block: 0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  container-type: inline-size;
+}
+.hist-table:empty { display: none; }
+
+.hist-table table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.hist-table th, .hist-table td {
+  padding: 0.35rem 0.6rem;
+  text-align: start;
+  border-block-end: 1px solid var(--line);
+}
+.hist-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface-2); }
+.hist-table tbody th { font-weight: 600; background: var(--surface); }
+
+/* Contenedor estrecho: cada prueba pasa a una tarjeta con sus etiquetas */
+@container (inline-size < 28rem) {
+  .hist-table table, .hist-table tbody, .hist-table tr, .hist-table th, .hist-table td { display: block; }
+  .hist-table thead { display: none; }
+  .hist-table tr { margin: 0.5rem; border: 1px solid var(--line); border-radius: 0.5rem; overflow: hidden; }
+  .hist-table tbody th { background: var(--surface-2); }
+  .hist-table td { display: flex; justify-content: space-between; gap: 1rem; }
+  .hist-table td::before { content: attr(data-label); color: var(--muted); }
+  .hist-table th, .hist-table td { border-block-end: 0; }
+}
+
+.hist-status { min-block-size: 1.4rem; margin: 0 0 0.5rem; font-size: 0.9rem; }
+
+#histClear { min-inline-size: 7rem; }   /* no cambia de ancho al pedir confirmación: no mueve los demás botones */

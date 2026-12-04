@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Declara tema claro y oscuro antes del primer render -->
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Quiz interactivo: sitúa en el mapa 14 mares, ríos, montañas, penínsulas e islas de Europa contra el reloj.">
+  <meta name="description" content="Quiz interactivo: sitúa en el mapa mares, ríos, montañas, penínsulas e islas de Europa contra el reloj (de 14 en 14 lugares, hasta los 56).">
   <title>Quiz del mapa de Europa – ESO Interactiva</title>
 
   <!-- Las dos texturas del mapa son críticas para el primer pintado: se descargan ya y con prioridad alta -->
   <link rel="preload" href="assets/europe-land.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="preload" href="assets/europe-sea.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/europe-quiz.css">
+  <link rel="stylesheet" href="assets/europe-history.css">
+  <!-- Scripts clásicos con defer: se ejecutan por orden y funcionan también con file:// -->
   <script src="assets/europe-data.js" defer></script>
   <script src="assets/europe-map.js" defer></script>
+  <script src="assets/europe-utils.js" defer></script>
   <script src="assets/europe-quiz.js" defer></script>
+  <script src="assets/europe-history.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#viewport">Saltar al mapa</a>
@@ -22,16 +26,32 @@
   <header class="topbar">
     <a class="back" href="../index.html">← Inicio</a>
     <h1><span aria-hidden="true">🗺️</span> Europa: quiz del mapa</h1>
-    <output id="timer" class="timer" role="timer" aria-label="Tiempo restante">15:00</output>
-    <div class="actions">
+    <div class="actions" role="group" aria-label="Ejercicio">
+      <label class="count-pick">
+        <span>Lugares</span>
+        <select id="qCount" aria-describedby="qCount-help"></select>
+      </label>
       <button id="btnStart" class="btn btn-go" type="button">Nuevo ejercicio</button>
       <button id="btnEnd" class="btn btn-end" type="button" disabled>Terminar</button>
+      <button id="btnHistory" class="btn btn-ghost" type="button" aria-haspopup="dialog"
+              command="show-modal" commandfor="history"><span aria-hidden="true">📈</span> Historial</button>
     </div>
+    <p id="qCount-help" class="visually-hidden">Número de lugares a localizar. El tiempo aumenta de forma proporcional: 15 minutos por cada 14 lugares.</p>
   </header>
+
+  <!-- Siempre visible al desplazarse: qué lugar toca, cuántos van y cuánto tiempo queda -->
+  <div class="statusbar">
+    <p id="current" class="current">Pulsa <strong>Empezar</strong> para recibir tus lugares.</p>
+    <div class="prog">
+      <progress id="progress" value="0" max="14" aria-label="Lugares colocados"></progress>
+      <span id="progressText" aria-hidden="true">0 / 14</span>
+    </div>
+    <output id="timer" class="timer" role="timer" aria-label="Tiempo restante">15:00</output>
+  </div>
 
   <div class="shell">
     <main class="layout">
-      <section class="map-panel">
+      <section class="map-panel" aria-label="Mapa">
         <div class="map-frame">
           <!-- Inerte hasta que empieza el ejercicio: ni foco ni clics sobre el mapa -->
           <div id="map-ui" inert>
@@ -48,22 +68,28 @@
               </svg>
             </div>
 
-            <div class="toolbar" role="toolbar" aria-label="Controles del mapa">
-              <button id="zin" class="tool" type="button" aria-label="Acercar">+</button>
-              <button id="zout" class="tool" type="button" aria-label="Alejar">−</button>
-              <button id="zreset" class="tool sm" type="button" aria-label="Ver todo el mapa">⤢</button>
-              <span id="zlevel" class="zlevel">1×</span>
-              <button id="tin" class="tool sm" type="button" aria-label="Etiquetas más grandes">A+</button>
-              <button id="tout" class="tool sm" type="button" aria-label="Etiquetas más pequeñas">A−</button>
+            <div id="toolbar" class="toolbar" role="toolbar" aria-orientation="vertical" focusgroup="toolbar wrap block"
+                 aria-label="Controles del mapa" aria-controls="map">
+              <div role="group" aria-label="Zoom">
+                <button id="zin" class="tool" type="button" aria-label="Acercar" title="Acercar">+</button>
+                <button id="zout" class="tool" type="button" aria-label="Alejar" title="Alejar">−</button>
+                <button id="zreset" class="tool sm" type="button" aria-label="Ver todo el mapa" title="Ver todo el mapa">⤢</button>
+                <span id="zlevel" class="zlevel">1×</span>
+              </div>
+              <div role="group" aria-label="Tamaño de las etiquetas">
+                <button id="tin" class="tool sm" type="button" aria-label="Etiquetas más grandes" title="Etiquetas más grandes">A+</button>
+                <button id="tout" class="tool sm" type="button" aria-label="Etiquetas más pequeñas" title="Etiquetas más pequeñas">A−</button>
+              </div>
             </div>
           </div>
 
           <div id="intro" class="overlay">
             <div class="card">
               <h2>Rasgos geográficos de Europa</h2>
-              <p>Recibirás <strong>14 lugares al azar</strong> (una cuarta parte de los 56).</p>
+              <p id="introCount">Recibirás <strong>14 lugares al azar</strong>.</p>
               <p>Elige un lugar de la lista y haz clic en el mapa donde creas que está.
-                 Tienes <strong>15 minutos</strong>. Pulsa <strong>Terminar</strong> para ver las ubicaciones reales y tu puntuación.</p>
+                 Tienes <strong id="introTime">15 minutos</strong>. Pulsa <strong>Terminar</strong> para ver las ubicaciones reales y tu puntuación.</p>
+              <p class="hint">Cambia el número de lugares en el menú <strong>Lugares</strong> de la barra superior (múltiplos de 14; el tiempo crece en proporción).</p>
               <button id="btnIntro" class="btn btn-go" type="button">Empezar ▶</button>
             </div>
           </div>
@@ -72,8 +98,6 @@
       </section>
 
       <aside class="panel" aria-label="Lugares y resultados">
-        <p id="current" class="current">Pulsa <strong>Empezar</strong> para recibir tus lugares.</p>
-
         <section id="result" class="result" tabindex="-1" aria-labelledby="result-title" hidden>
           <h2 id="result-title">Resultado</h2>
           <p id="score" class="score"></p>
@@ -87,7 +111,7 @@
         <h2>Lugares a localizar</h2>
         <ol id="qs" class="qs"></ol>
 
-        <details class="help" open>
+        <details id="help" class="help">
           <summary>Cómo se juega</summary>
           <p>Selecciona un lugar de la lista y haz clic en el mapa. Puedes volver a hacer clic para mover la marca.</p>
           <ul id="kbd-help">
@@ -99,14 +123,16 @@
           </ul>
         </details>
 
-        <h2>Leyenda</h2>
-        <ul class="catlegend">
-          <li><span class="cat" data-cat="W" aria-hidden="true">🌊</span> Océanos y mares</li>
-          <li><span class="cat" data-cat="R" aria-hidden="true">💧</span> Lagos y ríos</li>
-          <li><span class="cat" data-cat="M" aria-hidden="true">⛰️</span> Relieve (montañas, picos, llanuras)</li>
-          <li><span class="cat" data-cat="C" aria-hidden="true">🧭</span> Costas (penínsulas, estrechos, golfos, cabos)</li>
-          <li><span class="cat" data-cat="I" aria-hidden="true">🏝️</span> Islas</li>
-        </ul>
+        <details class="help">
+          <summary>Leyenda</summary>
+          <ul class="catlegend">
+            <li><span class="cat" data-cat="W" aria-hidden="true">🌊</span> Océanos y mares</li>
+            <li><span class="cat" data-cat="R" aria-hidden="true">💧</span> Lagos y ríos</li>
+            <li><span class="cat" data-cat="M" aria-hidden="true">⛰️</span> Relieve (montañas, picos, llanuras)</li>
+            <li><span class="cat" data-cat="C" aria-hidden="true">🧭</span> Costas (penínsulas, estrechos, golfos, cabos)</li>
+            <li><span class="cat" data-cat="I" aria-hidden="true">🏝️</span> Islas</li>
+          </ul>
+        </details>
       </aside>
     </main>
   </div>
@@ -114,9 +140,26 @@
   <!-- Región viva única para anuncios a lectores de pantalla -->
   <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <dialog id="history" class="wide" closedby="any" aria-labelledby="history-title">
+    <h1 id="history-title">Historial de pruebas</h1>
+    <p class="hist-note">Se guarda solo en este navegador (almacenamiento local); no se envía a ningún servidor.
+      Descárgalo para conservarlo o llevarlo a otro dispositivo, y cárgalo aquí para seguir tu evolución.</p>
+    <p id="hist-summary" class="hist-summary"></p>
+    <div id="hist-chart" class="hist-chart"></div>
+    <div id="hist-table" class="hist-table" role="region" aria-labelledby="hist-caption" tabindex="0"></div>
+    <p id="hist-status" class="hist-status" role="status"></p>
+    <form method="dialog" class="dlg-actions">
+      <button id="histDownload" class="btn btn-go" type="button">⬇ Descargar</button>
+      <button id="histLoad" class="btn btn-go" type="button">⬆ Cargar</button>
+      <button id="histClear" class="btn btn-end" type="button">Borrar</button>
+      <button id="histClose" class="btn btn-ghost" value="close" autofocus>Cerrar</button>
+    </form>
+    <input id="histFile" type="file" accept=".json,application/json" hidden>
+  </dialog>
+
   <dialog id="confirm" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <form method="dialog">
-      <h2 id="confirm-title">¿Terminar el ejercicio?</h2>
+      <h1 id="confirm-title">¿Terminar el ejercicio?</h1>
       <p id="confirm-text"></p>
       <div class="dlg-actions">
         <button class="btn btn-end" value="finish">Terminar igualmente</button>

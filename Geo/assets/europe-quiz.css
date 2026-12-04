@@ -1,3 +1,6 @@
+/* Quiz del mapa de Europa (v5): estilos del ejercicio, el mapa y los diálogos comunes.
+   El historial tiene su propia hoja: europe-history.css. */
+
 /* ---------- Tokens (claro / oscuro) ---------- */
 :root {
   color-scheme: light dark;
@@ -28,6 +31,12 @@
   --cat-C: #7a3f9e;
   --cat-I: #2e7d32;
   --on-cat: #ffffff;
+
+  --radius: 0.7rem;
+  --radius-sm: 0.5rem;
+  --shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  --statusbar-h: 3.5rem;          /* alto de la barra de estado: lo usan el panel fijo y el tamaño del mapa */
+  --map-ratio: 4352 / 2834;
 
   accent-color: var(--brand);
   scrollbar-color: var(--muted) var(--bg);
@@ -64,7 +73,7 @@
 body {
   margin: 0;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;     /* barra superior, barra de estado, contenido */
   min-block-size: 100dvh;
   font-family: system-ui, "Segoe UI", sans-serif;
   line-height: 1.5;
@@ -105,11 +114,30 @@ kbd {
   inset-block-start: -4rem;
   z-index: 100;
   padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--brand);
   color: var(--brand-text);
 }
 .skip-link:focus { inset-block-start: 0.75rem; }
+
+/* ---------- Botones ---------- */
+.btn {
+  min-block-size: 2.5rem;
+  padding: 0.45rem 1.1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-go { background: var(--accent); color: var(--on-accent); }
+.btn-end { background: #c62828; color: #fff; }
+.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--line); }
+
+@media (hover: hover) {
+  .btn:not(:disabled):hover { filter: brightness(1.08); }
+}
 
 /* ---------- Barra superior ---------- */
 .topbar {
@@ -121,18 +149,65 @@ kbd {
   background: var(--bar);
   color: var(--on-bar);
 }
-.topbar h1 { flex: 1; margin: 0; font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem); }
+.topbar h1 { flex: 1 1 14rem; margin: 0; font-size: clamp(1.1rem, 0.9rem + 1vw, 1.5rem); }
 .topbar .back { color: var(--on-bar); font-weight: 600; text-underline-offset: 0.25em; }
 .topbar :focus-visible { outline-color: var(--on-bar); }
-.actions { display: flex; gap: 0.5rem; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.count-pick { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.count-pick select {
+  min-block-size: 2.5rem;
+  max-inline-size: 100%;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.count-pick select:disabled { opacity: 0.6; cursor: default; }
+
+/* Móvil: los controles ocupan su propia fila y reparten el ancho */
+@media (max-width: 40rem) {
+  .topbar { gap: 0.4rem 0.75rem; padding: 0.4rem 0.75rem; }
+  .actions { flex: 1 1 100%; }
+  .count-pick { flex: 1 1 100%; }
+  .count-pick select { flex: 1; }
+  .actions .btn { flex: 1 1 auto; padding-inline: 0.7rem; }
+}
+
+/* ---------- Barra de estado: lugar actual, progreso y tiempo ---------- */
+.statusbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-block-size: var(--statusbar-h);
+  padding: 0.4rem 1rem;
+  border-block-end: 2px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
+}
+
+.current { flex: 1; min-inline-size: 0; margin: 0; font-size: 1.05rem; }
+.current strong { font-size: 1.15em; }
+.current .cat { vertical-align: middle; inline-size: auto; block-size: auto; }
+.all-done { color: var(--ok); font-weight: 700; }
+
+.prog { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prog progress { inline-size: 7rem; block-size: 0.6rem; }
 
 .timer {
-  min-inline-size: 6.5rem;
-  padding: 0.15rem 0.9rem;
-  border-radius: 0.7rem;
-  background: #fff;
-  color: #1a237e;
-  font-size: 1.4rem;
+  min-inline-size: 5.5rem;
+  padding: 0.1rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.35rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -140,20 +215,12 @@ kbd {
 .timer.warn { background: var(--warn-bg); color: var(--warn); }
 .timer.warn::before { content: "⏳ "; }
 
-/* ---------- Botones ---------- */
-.btn {
-  min-block-size: 2.5rem;
-  padding: 0.45rem 1.1rem;
-  border: 0;
-  border-radius: 0.7rem;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+@media (max-width: 40rem) {
+  .statusbar { padding-inline: 0.75rem; gap: 0.5rem; }
+  .current { font-size: 0.95rem; line-height: 1.25; }
+  .prog progress { display: none; }
+  .timer { min-inline-size: 4.5rem; padding-inline: 0.5rem; font-size: 1.15rem; }
 }
-.btn:disabled { opacity: 0.5; cursor: default; }
-.btn-go { background: var(--accent); color: var(--on-accent); }
-.btn-end { background: #c62828; color: #fff; }
-.btn:not(:disabled):hover { filter: brightness(1.08); }
 
 /* ---------- Maquetación adaptable al contenedor ---------- */
 .shell { container-type: inline-size; }
@@ -178,11 +245,24 @@ kbd {
   display: grid;                 /* mapa e introducción comparten celda: el marco crece con el más alto */
   overflow: hidden;
   border: 2px solid var(--text);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--surface);
 }
 .map-frame > #map-ui,
 .map-frame > .overlay { grid-area: 1 / 1; }
+
+/* Pantallas anchas: el mapa entero cabe en la ventana sin desplazarse, y el panel lateral queda a la vista */
+@container (inline-size >= 56rem) {
+  .map-frame {
+    max-inline-size: max(38rem, calc((100dvh - 2 * var(--statusbar-h) - 1.5rem) * var(--map-ratio)));
+    margin-inline: auto;
+  }
+  .panel {
+    position: sticky;
+    inset-block-start: calc(var(--statusbar-h) + 0.75rem);
+    max-block-size: calc(100dvh - var(--statusbar-h) - 1.5rem);
+  }
+}
 
 #map-ui { position: relative; align-self: start; }
 
@@ -195,10 +275,11 @@ kbd {
   display: block;
   inline-size: 100%;
   block-size: auto;
-  aspect-ratio: 4352 / 2834;
+  aspect-ratio: var(--map-ratio);
   user-select: none;
 }
 
+/* Barra de herramientas del mapa: una sola parada de tabulador; las flechas mueven entre botones */
 .toolbar {
   position: absolute;
   inset-block-start: 0.6rem;
@@ -206,12 +287,13 @@ kbd {
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.5rem;
 }
+.toolbar [role="group"] { display: flex; flex-direction: inherit; gap: 0.35rem; }
 
 .tool {
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
   padding: 0;
   border: 2px solid #333;
   border-radius: 0.6rem;
@@ -222,11 +304,13 @@ kbd {
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  box-shadow: var(--shadow);
 }
 .tool.sm { font-size: 0.9rem; }
-.tool:hover { background: #eef0f8; }
 .tool:focus-visible { outline: 3px solid #1a237e; outline-offset: 2px; }
+@media (hover: hover) {
+  .tool:hover { background: #eef0f8; }
+}
 
 .zlevel {
   padding: 0.1rem 0;
@@ -239,7 +323,7 @@ kbd {
   text-align: center;
 }
 
-/* Pantallas estrechas: la barra de zoom pasa a una fila bajo el mapa (no tapa el mapa ni se sale del marco) */
+/* Contenedores estrechos: la barra pasa a una fila bajo el mapa (no tapa el mapa ni se sale del marco) */
 @container (inline-size < 40rem) {
   .toolbar {
     position: static;
@@ -251,6 +335,7 @@ kbd {
     border-block-start: 2px solid var(--text);
     background: var(--surface);
   }
+  .zlevel { align-self: center; padding-inline: 0.5rem; }
 }
 
 /* Introducción sobre el mapa (no es un modal: el mapa queda visible detrás) */
@@ -274,6 +359,7 @@ kbd {
   text-align: center;
 }
 .card h2 { margin-block-start: 0; }
+.hint { font-size: 0.85rem; color: var(--muted); }
 
 .nojs { padding: 1rem; font-weight: 700; }
 
@@ -281,25 +367,14 @@ kbd {
 .panel {
   padding: 0.75rem;
   border: 2px solid var(--text);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--surface);
   overflow: auto;
-}
-
-@container (inline-size >= 56rem) {
-  .panel { max-block-size: calc(100dvh - 6rem); }
+  overscroll-behavior: contain;
 }
 
 .panel h2 { margin: 1rem 0 0.5rem; font-size: 1.05rem; }
 .panel > :first-child { margin-block-start: 0; }
-
-.current {
-  min-block-size: 2.4rem;
-  margin: 0 0 0.5rem;
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.5rem;
-  background: var(--surface-2);
-}
 
 .result {
   margin-block-end: 0.75rem;
@@ -333,9 +408,13 @@ kbd {
   font-size: 0.95rem;
   text-align: start;
   cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
 }
-.q:hover { border-color: var(--brand); }
+@media (prefers-reduced-motion: no-preference) {
+  .q { transition: background-color 0.15s, border-color 0.15s; }
+}
+@media (hover: hover) {
+  .q:hover { border-color: var(--brand); }
+}
 .q[aria-current="true"] { border-color: var(--brand); background: var(--surface-2); font-weight: 700; }
 .q[data-state="right"] { border-color: var(--ok); background: var(--ok-bg); }
 .q[data-state="wrong"] { border-color: var(--ko); background: var(--ko-bg); }
@@ -367,15 +446,15 @@ kbd {
 .q[data-state="wrong"] .st { color: var(--ko); font-weight: 700; }
 
 /* ---------- Ayuda y leyenda ---------- */
-.help { margin-block-start: 1rem; font-size: 0.9rem; color: var(--muted); }
+.help { margin-block-start: 0.75rem; font-size: 0.9rem; color: var(--muted); }
 .help summary { cursor: pointer; font-weight: 700; color: var(--text); }
 .help ul { padding-inline-start: 1.1rem; }
 
-.catlegend { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.9rem; }
+.catlegend { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: 0.9rem; }
 .catlegend li { display: flex; align-items: center; gap: 0.5rem; }
 .catlegend .cat { background: var(--cat); color: var(--on-cat); }
 
-/* ---------- Diálogo de confirmación ---------- */
+/* ---------- Diálogos ---------- */
 dialog {
   max-inline-size: min(26rem, calc(100dvw - 2rem));
   padding: 1.25rem 1.5rem;
@@ -384,7 +463,8 @@ dialog {
   background: var(--surface);
   color: var(--text);
 }
-dialog h2 { margin-block-start: 0; font-size: 1.2rem; }
+/* El título de un diálogo modal es su encabezado de nivel 1 */
+dialog h1 { margin-block-start: 0; font-size: 1.2rem; }
 dialog::backdrop {
   background: rgb(0 0 0 / 0.55);
   /* ::backdrop no es un contenedor de scroll por defecto */
@@ -396,10 +476,12 @@ dialog:modal { overscroll-behavior: contain; }
 
 /* ---------- Pantallas táctiles y accesibilidad ---------- */
 @media (pointer: coarse) {
-  .btn, .q { min-block-size: 3rem; }
+  .btn, .q, .count-pick select { min-block-size: 3rem; }
+  .tool { min-inline-size: 3rem; min-block-size: 3rem; }
 }
 
 @media (forced-colors: active) {
   .q[aria-current="true"], .q[aria-pressed="true"] { outline: 3px solid Highlight; }
   .q[data-state="right"], .q[data-state="wrong"] { border-width: 4px; }
+  .statusbar { border-block-end-color: CanvasText; }
 }

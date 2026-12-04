@@ -1,83 +1,25 @@
 "use strict";
 
-/* Quiz del mapa de Europa (v5)
-   - Funciona con file:// (sin fetch ni módulos): los datos se cargan con un <script> clásico.
-   - Teclado, lector de pantalla y táctil. Temporizador basado en la hora real (no se desfasa). */
+/* Quiz del mapa de Europa (v5): lógica del ejercicio y del mapa.
+   Requiere europe-data.js, europe-map.js y europe-utils.js. El historial vive en europe-history.js
+   y se entera de cada prueba terminada con el evento "quiz:finished". */
 
-const DATA = window.EU_QUIZ_DATA;
-const NS = "http://www.w3.org/2000/svg";
 const MW = DATA.w;
 const MH = DATA.h;
-const TIME = 15 * 60;                                // segundos
-const N_Q = Math.round(DATA.f.length / 4);           // una cuarta parte de los lugares = 14
 const MAX_ZOOM = 8;
 
-const CATS = {
-  W: { icon: "🌊", label: "Océanos y mares" },
-  R: { icon: "💧", label: "Lagos y ríos" },
-  M: { icon: "⛰️", label: "Relieve" },
-  C: { icon: "🧭", label: "Costas" },
-  I: { icon: "🏝️", label: "Islas" },
-};
 // Colores de las marcas sobre el mapa (fondo ilustrado: se mantienen fijos, con trazo blanco)
 const MARK_COL = { W: "#1f5fa8", R: "#0a7896", M: "#8b4a16", C: "#7a3f9e", I: "#2e7d32" };
 const OK_COL = "#2e7d32";
 const KO_COL = "#c62828";
 const FONT = "system-ui, Segoe UI, sans-serif";
 
-const $ = (id) => document.getElementById(id);
 const svg = $("map");
 const viewport = $("viewport");
 
 // Mapa base vectorial (costas, ríos, lagos, fronteras): se inserta en el propio SVG para que los trazos
 // mantengan su grosor en píxeles de pantalla a cualquier zoom (vector-effect: non-scaling-stroke)
 $("basemap").innerHTML = window.EU_MAP_MARKUP;
-
-/* ---------- Utilidades ---------- */
-
-// Almacenamiento seguro: si localStorage está bloqueado, se usa memoria
-const store = (() => {
-  const mem = {};
-  let ls = null;
-  try {
-    ls = window.localStorage;
-    ls.setItem("__t", "1");
-    ls.removeItem("__t");
-  } catch { ls = null; }
-  return {
-    get: (k) => { try { return ls ? ls.getItem(k) : (mem[k] ?? null); } catch { return mem[k] ?? null; } },
-    set: (k, v) => { mem[k] = String(v); try { ls?.setItem(k, v); } catch { /* sin espacio o bloqueado */ } },
-  };
-})();
-
-function svgEl(tag, attrs, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  parent?.appendChild(e);
-  return e;
-}
-
-function h(tag, props = {}, ...children) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === "dataset") Object.assign(e.dataset, v);
-    else if (k in e && k !== "list") e[k] = v;
-    else e.setAttribute(k, v);
-  }
-  e.append(...children);
-  return e;
-}
-
-const fmtTime = (s) => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-const fmtKm = (km) => Math.round(km).toLocaleString("es-ES");
-
-let announceTimer = 0;
-function announce(msg) {
-  const a = $("announcer");
-  a.textContent = "";
-  clearTimeout(announceTimer);
-  announceTimer = setTimeout(() => { a.textContent = msg; }, 60);
-}
 
 /* ---------- Estado ---------- */
 
@@ -88,6 +30,8 @@ const state = {
   results: null,        // Map id -> {ok, d, nx, ny}
   running: false,
   deadline: 0,
+  limit: timeFor(STEP),   // segundos de la prueba en curso
+  startedAt: 0,
   timerId: 0,
   warned: false,
   hl: null,
@@ -95,7 +39,7 @@ const state = {
 
 /* ---------- Selección de lugares ---------- */
 // Distinta cada vez: evita el conjunto anterior y prioriza los menos preguntados
-function choose() {
+function choose(count) {
   let hist = {};
   let lastArr = [];
   try { hist = JSON.parse(store.get("euQuizHist") || "{}"); } catch { /* datos corruptos */ }
@@ -103,7 +47,7 @@ function choose() {
   const last = new Set(lastArr);
   const pool = DATA.f.map((f) => ({ f, w: (hist[f.id] || 0) + (last.has(f.id) ? 1e6 : 0) + Math.random() * 3 }));
   pool.sort((a, b) => a.w - b.w);
-  const pick = pool.slice(0, N_Q).map((p) => p.f);
+  const pick = pool.slice(0, count).map((p) => p.f);
   for (let i = pick.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pick[i], pick[j]] = [pick[j], pick[i]];
@@ -117,14 +61,19 @@ function choose() {
 /* ---------- Ciclo de vida ---------- */
 
 function start() {
-  state.qs = choose();
+  const count = selectedCount();
+  store.set("euQuizN", count);
+  state.qs = choose(count);
+  state.limit = timeFor(count);
+  state.startedAt = Date.now();
   state.answers.clear();
   state.results = null;
   state.cur = 0;
   state.hl = null;
   state.running = true;
   state.warned = false;
-  state.deadline = Date.now() + TIME * 1000;
+  state.deadline = state.startedAt + state.limit * 1000;
+  $("qCount").disabled = true;
 
   $("answers").replaceChildren();
   $("marks").replaceChildren();
@@ -144,7 +93,7 @@ function start() {
 
   // El botón pulsado desaparece/se desactiva: llevamos el foco al primer lugar
   document.querySelector("#qs .q")?.focus();
-  announce(`Ejercicio iniciado. ${state.qs.length} lugares y ${TIME / 60} minutos. Primero: ${state.qs[0].name}.`);
+  announce(`Ejercicio iniciado. ${state.qs.length} lugares y ${fmtLimit(state.limit)}. Primero: ${state.qs[0].name}.`);
 }
 
 function remaining() {
@@ -173,6 +122,7 @@ function finish(timeout) {
   document.querySelector(".map-frame").classList.add("locked");
   $("btnEnd").disabled = true;
   $("btnStart").disabled = false;
+  $("qCount").disabled = false;
 
   const results = new Map();
   let ok = 0;
@@ -194,6 +144,9 @@ function finish(timeout) {
   updateCurrent();
 
   const pct = Math.round((ok / state.qs.length) * 100);
+  document.dispatchEvent(new CustomEvent("quiz:finished", {
+    detail: { qs: state.qs, results, ok, timeout: !!timeout, limit: state.limit, startedAt: state.startedAt },
+  }));
   const text = `${timeout ? "⏰ ¡Se acabó el tiempo! " : ""}Puntuación: ${ok} / ${state.qs.length} (${pct} % de aciertos)`;
   $("score").textContent = text;
   $("result").hidden = false;
@@ -242,10 +195,28 @@ function updateList() {
 function updateCurrent() {
   const c = $("current");
   if (state.running) {
-    c.replaceChildren("Sitúa en el mapa: ", h("strong", { textContent: `${state.cur + 1}. ${state.qs[state.cur].name}` }));
+    const f = state.qs[state.cur];
+    c.replaceChildren(
+      "Sitúa en el mapa: ",
+      h("span", { className: "cat", textContent: CATS[f.cat].icon, "aria-hidden": "true" }),
+      " ",
+      h("strong", { textContent: `${state.cur + 1}. ${f.name}` }),
+      ...(state.answers.size === state.qs.length ? [h("span", { className: "all-done", textContent: " · todo colocado: pulsa Terminar" })] : []),
+    );
   } else if (state.results) {
     c.textContent = "Pulsa un lugar de la lista para resaltarlo en el mapa.";
   }
+  updateProgress();
+}
+
+// Lugares colocados / total (antes de empezar muestra el total elegido en el menú)
+function updateProgress() {
+  const active = state.running || state.results;
+  const total = active ? state.qs.length : selectedCount();
+  const done = active ? state.answers.size : 0;
+  $("progress").max = total;
+  $("progress").value = done;
+  $("progressText").textContent = `${done} / ${total}`;
 }
 
 $("qs").addEventListener("click", (e) => {
@@ -312,7 +283,40 @@ $("zout").addEventListener("click", () => { const c = center(); zoomAt(c.x, c.y,
 $("zreset").addEventListener("click", resetView);
 $("tin").addEventListener("click", () => { TS = Math.min(2.2, TS * 1.2); redraw(); });
 $("tout").addEventListener("click", () => { TS = Math.max(0.6, TS / 1.2); redraw(); });
-new ResizeObserver(redraw).observe(svg);
+new ResizeObserver(() => { redraw(); syncToolbar(); }).observe(svg);
+
+/* ---------- Barra de herramientas del mapa ---------- */
+// Una sola parada de tabulador; las flechas mueven entre los botones. Usa focusgroup nativo y, si el
+// navegador no lo tiene, un tabindex itinerante equivalente. La barra pasa de columna a fila según el ancho.
+const toolbar = $("toolbar");
+const toolItems = [...toolbar.querySelectorAll("button")];
+
+function syncToolbar() {
+  const vertical = getComputedStyle(toolbar).flexDirection === "column";
+  toolbar.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal");
+  toolbar.setAttribute("focusgroup", vertical ? "toolbar wrap block" : "toolbar wrap");
+}
+
+if (!("focusGroup" in HTMLElement.prototype)) {
+  toolItems.forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+  toolbar.addEventListener("focusin", (e) => {
+    if (toolItems.includes(e.target)) toolItems.forEach((b) => { b.tabIndex = b === e.target ? 0 : -1; });
+  });
+  toolbar.addEventListener("keydown", (e) => {
+    // Orientación y dirección se leen al pulsar: cambian con el ancho y el idioma
+    const vertical = toolbar.getAttribute("aria-orientation") === "vertical";
+    const rtl = getComputedStyle(toolbar).direction === "rtl";
+    const steps = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+    const i = toolItems.indexOf(document.activeElement);
+    let next;
+    if (e.key in steps) next = (i + steps[e.key] + toolItems.length) % toolItems.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = toolItems.length - 1;
+    else return;
+    e.preventDefault();
+    toolItems[next].focus();
+  });
+}
 
 function resetView() {
   vb = { x: 0, y: 0, w: MW, h: MH };
@@ -579,18 +583,43 @@ $("confirm").addEventListener("close", (e) => {
   if (choice === "finish") finish(false);
 });
 
-// Cerrar al pulsar fuera: solo donde falta `closedby` (Safari)
-if (!("closedBy" in HTMLDialogElement.prototype)) {
-  const dlg = $("confirm");
-  const outside = (e) => {
-    const r = dlg.getBoundingClientRect();
-    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-  };
-  let pressedOutside = false;
-  dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
-  dlg.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+
+/* ---------- Número de lugares ---------- */
+
+const qCount = $("qCount");
+qCount.replaceChildren(...COUNTS.map((n) => h("option", {
+  value: String(n),
+  textContent: n === TOTAL ? `Todos (${n}) · ${fmtLimit(timeFor(n))}` : `${n} lugares · ${fmtLimit(timeFor(n))}`,
+})));
+
+function selectedCount() {
+  const n = Number(qCount.value);
+  return COUNTS.includes(n) ? n : COUNTS[0];
+}
+
+function refreshSetup() {
+  if (state.running) return;
+  const n = selectedCount();
+  $("timer").textContent = fmtTime(timeFor(n));
+  $("introCount").replaceChildren("Recibirás ", h("strong", { textContent: n === TOTAL ? `los ${n} lugares` : `${n} lugares al azar` }), ".");
+  $("introTime").textContent = fmtLimit(timeFor(n));
+  updateProgress();
+}
+
+qCount.addEventListener("change", () => {
+  store.set("euQuizN", selectedCount());
+  refreshSetup();
+});
+
+{
+  const saved = Number(store.get("euQuizN"));
+  qCount.value = String(COUNTS.includes(saved) ? saved : COUNTS[0]);
+  refreshSetup();
 }
 
 /* ---------- Estado inicial ---------- */
+// La ayuda empieza abierta solo cuando hay sitio de sobra en el panel lateral
+if (matchMedia("(min-width: 60rem)").matches) $("help").open = true;
 document.querySelector(".map-frame").classList.add("locked");
+syncToolbar();
 applyVB();

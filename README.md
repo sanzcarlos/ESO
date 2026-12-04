@@ -4,18 +4,31 @@ Single Page Application (SPA) de contenido de la ESO
 Web estática: no necesita Node.js ni proceso de build. Puede abrirse con doble clic en `index.html`
 o copiarse (junto con sus carpetas) a cualquier ubicación.
 
-## Despliegue automático en Cloudflare Pages
+Producción: https://eso.sanzcarlos.workers.dev
 
-Cada `git push` a `main` publica la web automáticamente.
+## Estructura
 
-1. En el panel de Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
-2. Autoriza GitHub y elige el repositorio `sanzcarlos/ESO`.
-3. Configuración del proyecto:
-   - **Production branch**: `main`
-   - **Framework preset**: `None`
-   - **Build command**: *(vacío)*
-   - **Build output directory**: `/`
-4. Pulsa **Save and Deploy**. La web quedará en `https://<proyecto>.pages.dev`.
+| Ruta | Contenido |
+| --- | --- |
+| `index.html`, `styles.css`, `script.js` | Landing page |
+| `vendor/` | Dependencias locales (polyfill de popover), para funcionar sin conexión |
+| `Geo/` | Aplicaciones de Geografía (quiz del mapa de Europa). Ver `Geo/README.md` |
+| `_headers` | Cabeceras de seguridad y de caché |
 
-Las ramas distintas de `main` generan automáticamente una URL de previsualización.
-El archivo `_headers` define las cabeceras de seguridad y de caché que aplica Cloudflare.
+Para añadir una asignatura nueva, crea una carpeta con su nombre (como `Geo/`), con su propio `README.md`
+y sus recursos en `assets/`, y enlázala desde la sección "Asignaturas" de `index.html`.
+
+## Despliegue en Cloudflare (Workers)
+
+La web se publica en Cloudflare Workers como sitio estático, conectada al repositorio de GitHub
+`sanzcarlos/ESO`. Cada `git push` a `main` la actualiza automáticamente.
+
+Configuración del proyecto en el panel de Cloudflare (**Workers & Pages**):
+
+- **Production branch**: `main`
+- **Build command**: *(vacío)*
+- **Directorio de assets**: la raíz del repositorio (`/`)
+
+Las ramas distintas de `main` pueden generar una URL de previsualización.
+
+El archivo `_headers` define las cabeceras de seguridad y de caché que aplica Cloudflare a los recursos estáticos.
