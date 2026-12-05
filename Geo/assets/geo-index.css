@@ -1,0 +1,38 @@
+/* Selector de continentes (Geo/index.html). Reutiliza los tokens, la cabecera y las tarjetas de ../styles.css. */
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Migas de pan (sustituyen al menú de la landing) */
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.95rem; }
+.crumbs li + li::before { content: "›"; margin-inline-end: 0.25rem; color: var(--muted); }
+.crumbs a { color: var(--text); text-underline-offset: 0.25em; }
+.crumbs [aria-current="page"] { font-weight: 700; color: var(--brand); }
+
+.page-hero {
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+  text-align: center;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--brand) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 20rem at 0% 100%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%);
+}
+.page-hero h1 { font-size: clamp(1.9rem, 6vw, 3.2rem); font-weight: 800; }
+
+/* Tarjetas de continente */
+.continents { list-style: none; margin: 0 auto; padding: 0; }
+.continents .card { min-block-size: 14rem; }
+.continents .card .icon { font-size: 3rem; }
+
+/* Pendientes: sin enlace y atenuadas, pero con el texto legible (contraste suficiente) */
+.card.is-soon { border-style: dashed; background: color-mix(in oklab, var(--surface) 60%, var(--bg)); }
+.card.is-soon .icon { filter: grayscale(1); opacity: 0.7; }
+.card.is-soon h3 { color: var(--muted); }

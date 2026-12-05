@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Quizzes de mapas de Geografía: elige un continente y sitúa mares, ríos, montañas, penínsulas e islas contra el reloj.">
+  <title>Quiz de mapas: elige un continente – ESO Interactiva</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="assets/geo-index.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">ESO<span>Interactiva</span></a>
+      <nav aria-label="Migas de pan" class="crumbs">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Geografía</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="page-hero" aria-labelledby="t-continentes">
+      <p class="eyebrow">Geografía</p>
+      <h1 id="t-continentes">¿De qué continente quieres el quiz?</h1>
+      <p class="lead">
+        Sitúa en el mapa mares, ríos, montañas, penínsulas e islas contra el reloj.
+        Elige cuántos lugares quieres y revisa tu evolución en el historial.
+      </p>
+    </section>
+
+    <section class="subjects" aria-labelledby="t-lista">
+      <h2 id="t-lista" class="visually-hidden">Continentes disponibles</h2>
+      <ul class="card-grid continents">
+        <li class="card">
+          <span class="icon" aria-hidden="true">🏰</span>
+          <h3><a class="card-link" href="europe_map_quiz_v5.html">Europa</a></h3>
+          <p>56 lugares: océanos, mares, ríos, lagos, montañas, penínsulas e islas.</p>
+          <footer><span class="badge badge-ok">Disponible</span></footer>
+        </li>
+
+        <li class="card is-soon">
+          <span class="icon" aria-hidden="true">🦁</span>
+          <h3>África</h3>
+          <p>Desiertos, ríos, grandes lagos, cordilleras e islas del continente africano.</p>
+          <footer><span class="badge">Próximamente</span></footer>
+        </li>
+
+        <li class="card is-soon">
+          <span class="icon" aria-hidden="true">🌎</span>
+          <h3>América</h3>
+          <p>De Alaska a la Patagonia: cordilleras, ríos, lagos, golfos e islas.</p>
+          <footer><span class="badge">Próximamente</span></footer>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> ESO Interactiva · Aplicación web de contenidos de la ESO.</p>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

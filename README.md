@@ -12,7 +12,7 @@ Producción: https://eso.sanzcarlos.workers.dev
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | Landing page |
 | `vendor/` | Dependencias locales (polyfill de popover), para funcionar sin conexión |
-| `Geo/` | Aplicaciones de Geografía (quiz del mapa de Europa). Ver `Geo/README.md` |
+| `Geo/` | Aplicaciones de Geografía (selector de continentes y quiz del mapa de Europa; datos de África en preparación). Ver `Geo/README.md` |
 | `_headers` | Cabeceras de seguridad y de caché |
 
 Para añadir una asignatura nueva, crea una carpeta con su nombre (como `Geo/`), con su propio `README.md`
