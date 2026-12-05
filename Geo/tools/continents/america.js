@@ -39,7 +39,7 @@ module.exports = {
     { name: "Rocky Mountains", cat: "M", tol: 150, region: /^ROCKY MOUNTAINS/, pts: [[-118, 54.5], [-115.5, 51], [-113.5, 48], [-110.5, 44.5], [-107, 40], [-105.8, 37]] },
     { name: "Sierra Madre Oriental", cat: "M", tol: 120, region: /SIERRA MADRE ORIENTAL/, pts: [[-101, 26.5], [-99.7, 24], [-98.8, 21.5]] },
     { name: "Sierra Madre Occidental", cat: "M", tol: 120, region: /SIERRA MADRE OCCIDENTAL/, pts: [[-108.5, 29.5], [-107.5, 26.5], [-105.5, 24], [-104.5, 22]] },
-    { name: "Andes Mountain Range", cat: "M", tol: 70, region: /^ANDES$/, pts: [[-72, 8], [-75, 4], [-78, -1], [-77, -9], [-72, -14], [-68, -20], [-69, -30], [-71.5, -38], [-72, -47], [-72.8, -51.5]] },
+    { name: "Andes Mountain Range", cat: "M", tol: 70, region: /^ANDES$/, pts: [[-72, 8], [-75, 4], [-78, -1], [-77, -9], [-72, -14], [-68, -20], [-69.8, -29], [-70.9, -32.2], [-71.1, -34], [-71.5, -38], [-72, -47], [-72.8, -51.5]] },
     { name: "Appalachian Mountains", cat: "M", tol: 120, region: /APPALACHIAN/, pts: [[-83.5, 35.5], [-80.5, 37.3], [-77.5, 40], [-74.5, 41.8], [-72.5, 43.5]] },
     { name: "Brazilian Plateau", cat: "M", tol: 200, region: /BRAZILIAN HIGHLANDS/, pts: [[-47, -14], [-46, -18], [-47, -22]] },
     { name: "Patagonia", cat: "M", tol: 250, region: /^PATAGONIA$/, pts: [[-68, -41], [-69, -45], [-70, -49]] },

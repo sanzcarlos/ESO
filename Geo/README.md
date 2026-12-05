@@ -75,4 +75,4 @@ La carpeta de Natural Earth debe contener, como `.json`, los GeoJSON: `land` (`n
 
 ### Estado
 - **África**: página del quiz disponible (`africa_map_quiz.html`), 37 lugares verificados, mapa 4400×4160 px. Clave de historial `afQuiz`.
-- **América**: página del quiz disponible (`america_map_quiz.html`): 53 lugares verificados con `verify-continent.js` (solo quedan solapamientos aceptados: la cima del Aconcagua cae dentro de la zona de los Andes, y Andes/Colorado con Patagonia/Rocosas/Atacama se tocan de forma parcial).
+- **América**: página del quiz disponible (`america_map_quiz.html`): 53 lugares verificados con `verify-continent.js` (0 problemas; solo quedan solapamientos parciales aceptables, p. ej. Andes con Patagonia y Atacama). El trazado de los Andes pasa por el lado chileno a la altura del Aconcagua para que un clic en el pico no puntúe también como Andes.
