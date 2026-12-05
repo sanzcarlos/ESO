@@ -155,8 +155,9 @@ for (const r of rows) {
   if (seen.has(key)) continue;
   seen.add(key);
   const pct = (v) => `${Math.round(v * 100)} %`;
-  const serious = r.inside >= 0.5 || (back && back.inside >= 0.5);
-  console.log(`  ${serious ? "x" : "~"} ${r.a} -> ${r.b}: ${pct(r.inside)}${back ? `   | ${r.b} -> ${r.a}: ${pct(back.inside)}` : ""}`);
+  const allowed = (cfg.overlaps || []).some(([x, y]) => (x === r.a && y === r.b) || (x === r.b && y === r.a));
+  const serious = !allowed && (r.inside >= 0.5 || (back && back.inside >= 0.5));
+  console.log(`  ${serious ? "x" : allowed ? "=" : "~"} ${r.a} -> ${r.b}: ${pct(r.inside)}${back ? `   | ${r.b} -> ${r.a}: ${pct(back.inside)}` : ""}`);
   if (serious) problems++;
 }
 console.log(`\n${problems} problema(s)`);

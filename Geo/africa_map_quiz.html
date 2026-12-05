@@ -8,6 +8,9 @@
   <meta name="description" content="Quiz interactivo: sitúa en el mapa mares, ríos, montañas, penínsulas e islas de África contra el reloj (de 14 en 14 lugares, hasta los 37).">
   <title>Quiz del mapa de África – ESO Interactiva</title>
 
+  <!-- Las dos texturas del mapa son críticas para el primer pintado: se descargan ya y con prioridad alta -->
+  <link rel="preload" href="assets/africa-land.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="assets/africa-sea.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/quiz.css">
   <link rel="stylesheet" href="assets/quiz-history.css">
   <style>:root { --map-ratio: 4400 / 4160; }</style>

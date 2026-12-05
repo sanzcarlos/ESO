@@ -10,6 +10,8 @@ module.exports = {
   center: [20, 2],
   view: [[-26, 62], [-37, 40]],
   width: 4400,
+  // Solapamientos intencionados (el lago es el propio río embalsado): no cuentan como problema
+  overlaps: [["Lake Nasser", "Nile River"]],
   places: [
     // Océanos y mares
     { name: "Atlantic Ocean", cat: "W", tol: 900, pts: [[-20, 22], [-16, 0], [-10, -18], [0, -33]] },

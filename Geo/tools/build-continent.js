@@ -209,6 +209,9 @@ const lakes = load("lakes").features;
 const rivers = load("rivers").features;
 const borders = load("borders").features;
 const regions = load("regions").features;
+const optional = (f) => (fs.existsSync(path.join(dir, f + ".json")) ? load(f).features : []);
+const peaks = optional("peaks");
+const glaciers = optional("glaciers");
 
 const landD = d(polys(land, 0.5), true);
 const lakesD = d(polys(lakes, 0.4), true);
@@ -235,7 +238,27 @@ for (let la = Math.ceil(latA / 10) * 10 - 10; la <= latB + 10; la += 10) {
 }
 const gratD = d(grat, false);
 
-const markup = [
+// Si existen las texturas de relieve (assets/<prefijo>-land.webp y -sea.webp) se usan como fondo; si no, manchas vectoriales
+const textured = ["land", "sea"].every((n) => fs.existsSync(path.join(outDir, `${cfg.prefix}-${n}.webp`)));
+const texId = `${cfg.prefix}-land-tex`;
+
+const markupTex = [
+  `<defs>`,
+  `<path id="${cfg.prefix}-land" d="${landD}"/>`,
+  `<pattern id="${texId}" patternUnits="userSpaceOnUse" width="${W}" height="${H}"><image width="${W}" height="${H}" preserveAspectRatio="none" href="assets/${cfg.prefix}-land.webp"/></pattern>`,
+  `</defs>`,
+  `<image width="${W}" height="${H}" preserveAspectRatio="none" href="assets/${cfg.prefix}-sea.webp"/>`,
+  `<path d="${gratD}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".8" vector-effect="non-scaling-stroke"/>`,
+  `<use href="#${cfg.prefix}-land" fill="url(#${texId})"/>`,
+  `<g fill="none" stroke-linecap="round" stroke-linejoin="round">`,
+  `<path d="${bordersD}" stroke="#4a4a52" stroke-opacity=".75" stroke-width=".9" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`,
+  `<path d="${lakesD}" fill="#bfdcec" stroke="#2a2f36" stroke-width=".9" vector-effect="non-scaling-stroke"/>`,
+  `<path d="${riversD}" stroke="#2468b0" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`,
+  `<use href="#${cfg.prefix}-land" stroke="#2a2f36" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`,
+  `</g>`,
+].join("\n");
+
+const markupVec = [
   `<defs>`,
   `<linearGradient id="${cfg.prefix}-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdcec"/><stop offset="1" stop-color="#a9cfe6"/></linearGradient>`,
   `<path id="${cfg.prefix}-land" d="${landD}"/>`,
@@ -256,6 +279,58 @@ const markup = [
   `<use href="#${cfg.prefix}-land" stroke="#2a2f36" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`,
   `</g>`,
 ].join("\n");
+const markup = textured ? markupTex : markupVec;
+
+/* ---------- Relieve: imágenes de origen para render-relief.js ---------- */
+const blob = (cls) => regions.filter((f) => cls.includes(f.properties.FEATURECLA) && f.geometry);
+const regD = (cls, eps = 1.5) => d(polys(blob(cls), eps), true);
+const peakDots = peaks
+  .filter((f) => Number.isFinite(f.properties.elevation) && f.properties.elevation >= 1200)
+  .map((f) => ({ e: f.properties.elevation, p: px(f.geometry.coordinates[0], f.geometry.coordinates[1]) }))
+  .filter(({ p }) => p[0] > -50 && p[0] < W + 50 && p[1] > -50 && p[1] < H + 50)
+  .map(({ e, p }) => {
+    const r = 40 + e / 80;
+    const hi = e >= 4500;
+    return `<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${r.toFixed(0)}" fill="url(#${hi ? "pkw" : "pk"})"/>`;
+  })
+  .join("");
+const reliefLand = [
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`,
+  `<defs>`,
+  `<filter id="b1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="34"/></filter>`,
+  `<filter id="b2" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="55"/></filter>`,
+  `<radialGradient id="pk"><stop offset="0" stop-color="#8c5d30" stop-opacity=".45"/><stop offset="1" stop-color="#8c5d30" stop-opacity="0"/></radialGradient>`,
+  `<radialGradient id="pkw"><stop offset="0" stop-color="#f4f1ea" stop-opacity=".85"/><stop offset=".4" stop-color="#a98259" stop-opacity=".5"/><stop offset="1" stop-color="#7a4a22" stop-opacity="0"/></radialGradient>`,
+  `</defs>`,
+  `<rect width="${W}" height="${H}" fill="#a9d18f"/>`,
+  `<g filter="url(#b2)">`,
+  `<path d="${regD(["Plain", "Lowland", "Basin", "Delta", "Wetlands", "Valley", "Depression"])}" fill="#79bc66" fill-opacity=".75"/>`,
+  `<path d="${regD(["Tundra"])}" fill="#cdd9b8" fill-opacity=".9"/>`,
+  `<path d="${regD(["Plateau", "Foothills"])}" fill="#d9c58a" fill-opacity=".8"/>`,
+  `<path d="${regD(["Desert"])}" fill="#eed78c" fill-opacity=".92"/>`,
+  `</g>`,
+  `<g filter="url(#b1)">`,
+  `<path d="${regD(["Range/mtn"], 1)}" fill="#b58957" fill-opacity=".6"/>`,
+  peakDots,
+  `<path d="${d(polys(glaciers, 1.5), true)}" fill="#f2f4f6" fill-opacity=".95"/>`,
+  `</g>`,
+  `</svg>`,
+].join("\n");
+const reliefSea = [
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`,
+  `<defs>`,
+  `<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3cbe3"/><stop offset="1" stop-color="#86b5d6"/></linearGradient>`,
+  `<filter id="h1" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="90"/></filter>`,
+  `<filter id="h2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="35"/></filter>`,
+  `<path id="l" d="${landD}"/>`,
+  `</defs>`,
+  `<rect width="${W}" height="${H}" fill="url(#g)"/>`,
+  `<use href="#l" fill="#cfe6f3" stroke="#cfe6f3" stroke-width="300" stroke-linejoin="round" filter="url(#h1)"/>`,
+  `<use href="#l" fill="#e4f1f8" stroke="#e4f1f8" stroke-width="90" stroke-linejoin="round" filter="url(#h2)"/>`,
+  `</svg>`,
+].join("\n");
+fs.writeFileSync(path.join(dir, `relief-${cfg.prefix}-land.svg`), reliefLand);
+fs.writeFileSync(path.join(dir, `relief-${cfg.prefix}-sea.svg`), reliefSea);
 
 /* ---------- Lugares ---------- */
 const features = cfg.places.map((p, i) => {
@@ -275,7 +350,7 @@ fs.writeFileSync(
     `   Se carga como script clásico para funcionar también con file://. */\n` +
     `window.QUIZ_MAP_MARKUP = ${JSON.stringify(markup)};\n`
 );
-console.log(`${cfg.prefix}: ${W}x${H}px, ${kmPerPx.toFixed(2)} km/px, ${features.length} lugares, mapa ${(markup.length / 1024).toFixed(0)} KB`);
+console.log(`${cfg.prefix}: ${W}x${H}px, ${kmPerPx.toFixed(2)} km/px, ${features.length} lugares, mapa ${(markup.length / 1024).toFixed(0)} KB${textured ? " (con texturas de relieve)" : " (vectorial; ejecuta render-relief.js para crear las texturas)"}`);
 
 /* ---------- Comprobaciones: los puntos puntuales deben caer donde toca ---------- */
 function inPoly(x, y, ring) {

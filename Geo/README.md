@@ -31,8 +31,8 @@ Funciona sin servidor ni instalación: basta con abrir el HTML (por ejemplo con 
 | `quiz.js` | Ejercicio, mapa (zoom, teclado, marcas) y corrección |
 | `quiz-history.js` | Historial: guardar, descargar, cargar y borrar. Recibe cada prueba con el evento `quiz:finished` |
 | `europe-data.js`, `europe-map.js` | Lugares y mapa vectorial de Europa |
-| `america-data.js`, `america-map.js` | Lugares y mapa vectorial de América (generados con `tools/`) |
-| `africa-data.js`, `africa-map.js` | Lugares y mapa vectorial de África (página `africa_map_quiz.html`) |
+| `america-data.js`, `america-map.js`, `america-land.webp`, `america-sea.webp` | Lugares, mapa vectorial y texturas de relieve/fondo marino de América (generados con `tools/`) |
+| `africa-data.js`, `africa-map.js`, `africa-land.webp`, `africa-sea.webp` | Lugares, mapa vectorial y texturas de relieve/fondo marino de África |
 
 Son scripts clásicos cargados con `defer` en este orden (quiz-utils → quiz → quiz-history), sin módulos ni `fetch`, para que siga funcionando con doble clic (`file://`).
 
@@ -62,17 +62,22 @@ Datos geográficos: [Natural Earth](https://www.naturalearthdata.com/) (dominio 
 
 | Archivo | Función |
 | --- | --- |
-| `tools/build-continent.js` | Proyecta (acimutal equivalente de Lambert), recorta y simplifica costas, lagos, ríos, fronteras y relieve; escribe `assets/<continente>-data.js` y `assets/<continente>-map.js` |
+| `tools/build-continent.js` | Proyecta (acimutal equivalente de Lambert), recorta y simplifica costas, lagos, ríos, fronteras y relieve; escribe `assets/<continente>-data.js` y `assets/<continente>-map.js`, además de los SVG de relieve (`relief-<continente>-*.svg`) en la carpeta de Natural Earth. Si existen las texturas `assets/<continente>-land.webp` y `-sea.webp`, el mapa las usa como fondo |
+| `tools/render-relief.js` | Convierte esos SVG en las texturas `assets/<continente>-land.webp` y `-sea.webp` (relieve y fondo marino). No necesita librerías: usa Chrome o Edge sin interfaz (ruta en `CHROME_PATH` si no se encuentran) |
 | `tools/verify-continent.js` | Comprueba cada lugar contra Natural Earth (ríos, lagos, regiones, picos, islas) y detecta lugares solapados |
-| `tools/continents/<continente>.js` | Lista de lugares (coordenadas lon/lat y tolerancia en km) y encuadre del mapa |
+| `tools/continents/<continente>.js` | Lista de lugares (coordenadas lon/lat y tolerancia en km), encuadre del mapa y, opcionalmente, `overlaps`: pares de lugares cuyo solapamiento es intencionado (p. ej. un lago sobre su río) |
 
 ```
-node Geo/tools/build-continent.js africa <carpeta-natural-earth>
+node Geo/tools/build-continent.js africa <carpeta-natural-earth>   # datos, mapa y SVG de relieve
+node Geo/tools/render-relief.js africa <carpeta-natural-earth>     # texturas WebP
+node Geo/tools/build-continent.js africa <carpeta-natural-earth>   # de nuevo, para que el mapa use las texturas
 node Geo/tools/verify-continent.js africa <carpeta-natural-earth>
 ```
 
-La carpeta de Natural Earth debe contener, como `.json`, los GeoJSON: `land` (`ne_50m_land`), `lakes` (`ne_50m_lakes`), `rivers` (`ne_50m_rivers_lake_centerlines`), `borders` (`ne_50m_admin_0_boundary_lines_land`), `regions` (`ne_10m_geography_regions_polys`) y `peaks` (`ne_10m_geography_regions_elevation_points`).
+La carpeta de Natural Earth debe contener, como `.json`, los GeoJSON: `land` (`ne_50m_land`), `lakes` (`ne_50m_lakes`), `rivers` (`ne_50m_rivers_lake_centerlines`), `borders` (`ne_50m_admin_0_boundary_lines_land`), `regions` (`ne_10m_geography_regions_polys`) y `peaks` (`ne_10m_geography_regions_elevation_points`). Opcional, para el relieve: `glaciers` (`ne_50m_glaciated_areas`).
+
+Las texturas de África y América son una aproximación pintada a partir de las regiones (desiertos, mesetas, cordilleras, llanuras), las cotas de los picos y los glaciares de Natural Earth, difuminadas; no son un relieve sombreado real como el de Europa.
 
 ### Estado
-- **África**: página del quiz disponible (`africa_map_quiz.html`), 37 lugares verificados, mapa 4400×4160 px. Clave de historial `afQuiz`.
-- **América**: página del quiz disponible (`america_map_quiz.html`): 53 lugares verificados con `verify-continent.js` (0 problemas; solo quedan solapamientos parciales aceptables, p. ej. Andes con Patagonia y Atacama). El trazado de los Andes pasa por el lado chileno a la altura del Aconcagua para que un clic en el pico no puntúe también como Andes.
+- **África**: página del quiz disponible (`africa_map_quiz.html`), 37 lugares verificados (0 problemas; el solapamiento Lago Nasser/Nilo está declarado como intencionado), mapa 4400×4160 px, con texturas de relieve y fondo marino. Clave de historial `afQuiz`.
+- **América**: página del quiz disponible (`america_map_quiz.html`): 53 lugares verificados con `verify-continent.js` (0 problemas; solo quedan solapamientos parciales aceptables, p. ej. Andes con Patagonia y Atacama). Con texturas de relieve y fondo marino. El trazado de los Andes pasa por el lado chileno a la altura del Aconcagua para que un clic en el pico no puntúe también como Andes.
