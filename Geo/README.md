@@ -17,8 +17,7 @@ Para activar un continente nuevo:
 
 ### Europa
 
-- **`europe_map_quiz_v5.html`** — versión actual. Mapa vectorial (nítido a cualquier zoom), accesible con teclado y lector de pantalla, tema claro/oscuro y adaptado a móvil. Los recursos están en `assets/`.
-- `europe_map_quiz_v4.html` — versión anterior (mapa en imagen), conservada como referencia.
+- **`europe_map_quiz.html`** — Europa. Mapa vectorial (nítido a cualquier zoom), accesible con teclado y lector de pantalla, tema claro/oscuro y adaptado a móvil. Los recursos están en `assets/`.
 
 Funciona sin servidor ni instalación: basta con abrir el HTML (por ejemplo con doble clic) y mantener junto a él la carpeta `assets/`.
 
