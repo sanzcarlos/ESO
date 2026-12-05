@@ -1,10 +1,12 @@
 "use strict";
 
-/* Utilidades y configuración compartidas del quiz de Europa.
-   Se carga antes que europe-quiz.js y europe-history.js. Son scripts clásicos (sin módulos) para que la
+/* Utilidades y configuración compartidas del quiz de mapas (Europa, América...).
+   Cada página puede definir antes window.QUIZ_CFG = { key, name, slug } (por defecto, Europa).
+   Se carga antes que quiz.js y quiz-history.js. Son scripts clásicos (sin módulos) para que la
    página funcione también abierta con doble clic (file://); comparten el ámbito global de scripts. */
 
-const DATA = window.EU_QUIZ_DATA;
+const CFG = Object.assign({ key: "euQuiz", name: "Europa", slug: "europa" }, window.QUIZ_CFG);
+const DATA = window.QUIZ_DATA || window.EU_QUIZ_DATA;
 const NS = "http://www.w3.org/2000/svg";
 
 /* ---------- Configuración ---------- */
@@ -28,6 +30,7 @@ const CATS = {
   M: { icon: "⛰️", label: "Relieve" },
   C: { icon: "🧭", label: "Costas" },
   I: { icon: "🏝️", label: "Islas" },
+  D: { icon: "🏜️", label: "Desiertos" },
 };
 
 /* ---------- DOM ---------- */

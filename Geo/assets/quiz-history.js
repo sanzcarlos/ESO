@@ -1,10 +1,10 @@
 "use strict";
 
-/* Historial de pruebas del quiz de Europa. Vive solo en este navegador (localStorage): no se envía a ningún
-   servidor. Se puede descargar como .json y volver a cargar. Requiere europe-utils.js. Recibe cada prueba
-   terminada mediante el evento "quiz:finished" que lanza europe-quiz.js. */
+/* Historial de pruebas del quiz de mapas. Vive solo en este navegador (localStorage): no se envía a ningún
+   servidor. Se puede descargar como .json y volver a cargar. Requiere quiz-utils.js. Recibe cada prueba
+   terminada mediante el evento "quiz:finished" que lanza quiz.js. */
 
-const HIST_KEY = "euQuizHistory";
+const HIST_KEY = CFG.key + "History";
 const HIST_MAX = 1000;
 
 function loadHistory() {
@@ -149,10 +149,10 @@ $("btnHistory").addEventListener("click", () => {
 
 $("histDownload").addEventListener("click", () => {
   const list = loadHistory();
-  const payload = { app: "eso-europa-quiz", version: 1, exported: new Date().toISOString(), attempts: list };
+  const payload = { app: `eso-${CFG.slug}-quiz`, version: 1, exported: new Date().toISOString(), attempts: list };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-  const a = h("a", { href: url, download: `eso-europa-historial-${new Date().toISOString().slice(0, 10)}.json` });
+  const a = h("a", { href: url, download: `eso-${CFG.slug}-historial-${new Date().toISOString().slice(0, 10)}.json` });
   document.body.append(a);
   a.click();
   a.remove();

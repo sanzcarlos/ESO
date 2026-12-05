@@ -1,7 +1,8 @@
 "use strict";
 
-/* Quiz del mapa de Europa (v5): lógica del ejercicio y del mapa.
-   Requiere europe-data.js, europe-map.js y europe-utils.js. El historial vive en europe-history.js
+/* Quiz del mapa (Europa, América...): lógica del ejercicio y del mapa.
+   Requiere los datos y el mapa del continente (window.QUIZ_DATA y window.QUIZ_MAP_MARKUP) y quiz-utils.js.
+   El historial vive en quiz-history.js
    y se entera de cada prueba terminada con el evento "quiz:finished". */
 
 const MW = DATA.w;
@@ -9,7 +10,7 @@ const MH = DATA.h;
 const MAX_ZOOM = 8;
 
 // Colores de las marcas sobre el mapa (fondo ilustrado: se mantienen fijos, con trazo blanco)
-const MARK_COL = { W: "#1f5fa8", R: "#0a7896", M: "#8b4a16", C: "#7a3f9e", I: "#2e7d32" };
+const MARK_COL = { W: "#1f5fa8", R: "#0a7896", M: "#8b4a16", C: "#7a3f9e", I: "#2e7d32", D: "#b07d12" };
 const OK_COL = "#2e7d32";
 const KO_COL = "#c62828";
 const FONT = "system-ui, Segoe UI, sans-serif";
@@ -19,7 +20,7 @@ const viewport = $("viewport");
 
 // Mapa base vectorial (costas, ríos, lagos, fronteras): se inserta en el propio SVG para que los trazos
 // mantengan su grosor en píxeles de pantalla a cualquier zoom (vector-effect: non-scaling-stroke)
-$("basemap").innerHTML = window.EU_MAP_MARKUP;
+$("basemap").innerHTML = (window.QUIZ_MAP_MARKUP || window.EU_MAP_MARKUP);
 
 /* ---------- Estado ---------- */
 
@@ -42,8 +43,8 @@ const state = {
 function choose(count) {
   let hist = {};
   let lastArr = [];
-  try { hist = JSON.parse(store.get("euQuizHist") || "{}"); } catch { /* datos corruptos */ }
-  try { lastArr = JSON.parse(store.get("euQuizLast") || "[]"); } catch { /* datos corruptos */ }
+  try { hist = JSON.parse(store.get(CFG.key + "Hist") || "{}"); } catch { /* datos corruptos */ }
+  try { lastArr = JSON.parse(store.get(CFG.key + "Last") || "[]"); } catch { /* datos corruptos */ }
   const last = new Set(lastArr);
   const pool = DATA.f.map((f) => ({ f, w: (hist[f.id] || 0) + (last.has(f.id) ? 1e6 : 0) + Math.random() * 3 }));
   pool.sort((a, b) => a.w - b.w);
@@ -53,8 +54,8 @@ function choose(count) {
     [pick[i], pick[j]] = [pick[j], pick[i]];
   }
   pick.forEach((f) => { hist[f.id] = (hist[f.id] || 0) + 1; });
-  store.set("euQuizHist", JSON.stringify(hist));
-  store.set("euQuizLast", JSON.stringify(pick.map((f) => f.id)));
+  store.set(CFG.key + "Hist", JSON.stringify(hist));
+  store.set(CFG.key + "Last", JSON.stringify(pick.map((f) => f.id)));
   return pick;
 }
 
@@ -62,7 +63,7 @@ function choose(count) {
 
 function start() {
   const count = selectedCount();
-  store.set("euQuizN", count);
+  store.set(CFG.key + "N", count);
   state.qs = choose(count);
   state.limit = timeFor(count);
   state.startedAt = Date.now();
@@ -607,12 +608,12 @@ function refreshSetup() {
 }
 
 qCount.addEventListener("change", () => {
-  store.set("euQuizN", selectedCount());
+  store.set(CFG.key + "N", selectedCount());
   refreshSetup();
 });
 
 {
-  const saved = Number(store.get("euQuizN"));
+  const saved = Number(store.get(CFG.key + "N"));
   qCount.value = String(COUNTS.includes(saved) ? saved : COUNTS[0]);
   refreshSetup();
 }

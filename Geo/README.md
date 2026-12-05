@@ -3,14 +3,18 @@ Aplicaciones de Geografía.
 
 ## Selector de continentes
 
-`index.html` es la página de entrada: muestra una tarjeta por continente (estilos en `assets/geo-index.css`, sobre los de `../styles.css`). Europa está disponible; **África** y **América** aparecen como "Próximamente".
+`index.html` es la página de entrada: muestra una tarjeta por continente (estilos en `assets/geo-index.css`, sobre los de `../styles.css`). **Europa** y **América** están disponibles; **África** aparece como "Próximamente".
 
 Para activar un continente nuevo:
-1. Crea su quiz (por ejemplo `africa_map_quiz.html`) con sus propios `assets/africa-*.{js,css}`, siguiendo la estructura del quiz de Europa.
+1. Genera sus datos con `tools/` (ver abajo) y crea su página (por ejemplo `africa_map_quiz.html`) copiando `america_map_quiz.html`: cambia los textos, el `viewBox` del SVG, `--map-ratio`, `window.QUIZ_CFG` y los scripts `africa-data.js` / `africa-map.js`. El código del quiz (`quiz*.js`, `quiz*.css`) es común a todos los continentes.
 2. En `index.html`, quita `is-soon` de su tarjeta, cambia el título `<h3>` por un enlace `<a class="card-link" href="...">` y el distintivo por `<span class="badge badge-ok">Disponible</span>`.
-3. Usa en el quiz un enlace "← Continentes" hacia `index.html` y una clave de historial propia (`HIST_KEY`) para no mezclar pruebas de continentes distintos.
+3. Usa en el quiz un enlace "← Continentes" hacia `index.html` y una clave propia en `window.QUIZ_CFG.key` (también define el nombre de los archivos descargados) para no mezclar el historial de continentes distintos.
 
-## Quiz del mapa de Europa
+## Quiz de mapas
+
+- **`america_map_quiz.html`** — América: 53 lugares (océanos y mares, ríos y lagos, relieve, costas, islas y el desierto de Atacama). Mapa vectorial generado con `tools/` a partir de Natural Earth (proyección acimutal equivalente de Lambert, 4400×4242 px). Clave de historial `amQuiz`.
+
+### Europa
 
 - **`europe_map_quiz_v5.html`** — versión actual. Mapa vectorial (nítido a cualquier zoom), accesible con teclado y lector de pantalla, tema claro/oscuro y adaptado a móvil. Los recursos están en `assets/`.
 - `europe_map_quiz_v4.html` — versión anterior (mapa en imagen), conservada como referencia.
@@ -20,14 +24,16 @@ Funciona sin servidor ni instalación: basta con abrir el HTML (por ejemplo con 
 ### Estructura de `assets/`
 | Archivo | Contenido |
 | --- | --- |
-| `europe-quiz.css` | Tokens (claro/oscuro), barra superior, barra de estado, mapa, panel y diálogos comunes |
-| `europe-history.css` | Ventana del historial: gráfico y tabla responsive |
-| `europe-utils.js` | Configuración compartida (14 en 14, tiempo), utilidades de DOM, formato y almacenamiento |
-| `europe-quiz.js` | Ejercicio, mapa (zoom, teclado, marcas) y corrección |
-| `europe-history.js` | Historial: guardar, descargar, cargar y borrar. Recibe cada prueba con el evento `quiz:finished` |
-| `europe-data.js`, `europe-map.js` | Lugares y mapa vectorial |
+| `quiz.css` | Tokens (claro/oscuro), barra superior, barra de estado, mapa, panel y diálogos comunes |
+| `quiz-history.css` | Ventana del historial: gráfico y tabla responsive |
+| `quiz-utils.js` | Configuración compartida (`window.QUIZ_CFG`: clave de almacenamiento, nombre y slug; por defecto Europa) (14 en 14, tiempo), utilidades de DOM, formato y almacenamiento |
+| `quiz.js` | Ejercicio, mapa (zoom, teclado, marcas) y corrección |
+| `quiz-history.js` | Historial: guardar, descargar, cargar y borrar. Recibe cada prueba con el evento `quiz:finished` |
+| `europe-data.js`, `europe-map.js` | Lugares y mapa vectorial de Europa |
+| `america-data.js`, `america-map.js` | Lugares y mapa vectorial de América (generados con `tools/`) |
+| `africa-data.js`, `africa-map.js` | Lugares y mapa vectorial de África (aún sin página) |
 
-Son scripts clásicos cargados con `defer` en este orden (utils → quiz → history), sin módulos ni `fetch`, para que siga funcionando con doble clic (`file://`).
+Son scripts clásicos cargados con `defer` en este orden (quiz-utils → quiz → quiz-history), sin módulos ni `fetch`, para que siga funcionando con doble clic (`file://`).
 
 ### Diseño
 - **Barra de estado fija**: muestra siempre el lugar que toca, los colocados y el tiempo, también en móvil al desplazarse entre el mapa y la lista.
@@ -67,5 +73,5 @@ node Geo/tools/verify-continent.js africa <carpeta-natural-earth>
 La carpeta de Natural Earth debe contener, como `.json`, los GeoJSON: `land` (`ne_50m_land`), `lakes` (`ne_50m_lakes`), `rivers` (`ne_50m_rivers_lake_centerlines`), `borders` (`ne_50m_admin_0_boundary_lines_land`), `regions` (`ne_10m_geography_regions_polys`) y `peaks` (`ne_10m_geography_regions_elevation_points`).
 
 ### Estado
-- **África**: datos generados y verificados (37 lugares, mapa 4400×4160 px). Falta la página del quiz, por lo que sigue como "Próximamente" en el selector.
-- **América**: pendiente.
+- **África**: datos generados y verificados (37 lugares, mapa 4400×4160 px). Falta la página del quiz (copiar `america_map_quiz.html`), por lo que sigue como "Próximamente" en el selector.
+- **América**: página del quiz disponible (`america_map_quiz.html`): 53 lugares verificados con `verify-continent.js` (solo quedan solapamientos aceptados: la cima del Aconcagua cae dentro de la zona de los Andes, y Andes/Colorado con Patagonia/Rocosas/Atacama se tocan de forma parcial).

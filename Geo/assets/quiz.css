@@ -1,5 +1,5 @@
-/* Quiz del mapa de Europa (v5): estilos del ejercicio, el mapa y los diálogos comunes.
-   El historial tiene su propia hoja: europe-history.css. */
+/* Quiz del mapa (Europa, América...): estilos del ejercicio, el mapa y los diálogos comunes.
+   El historial tiene su propia hoja: quiz-history.css. La proporción del mapa (--map-ratio) la fija cada página. */
 
 /* ---------- Tokens (claro / oscuro) ---------- */
 :root {
@@ -30,6 +30,7 @@
   --cat-M: #8b4a16;
   --cat-C: #7a3f9e;
   --cat-I: #2e7d32;
+  --cat-D: #a86d00;
   --on-cat: #ffffff;
 
   --radius: 0.7rem;
@@ -63,6 +64,7 @@
     --cat-M: #e8b27a;
     --cat-C: #d6a6ee;
     --cat-I: #8fe3a0;
+    --cat-D: #f0c75e;
     --on-cat: #10121a;
   }
 }
@@ -438,6 +440,7 @@ kbd {
 [data-cat="M"] { --cat: var(--cat-M); }
 [data-cat="C"] { --cat: var(--cat-C); }
 [data-cat="I"] { --cat: var(--cat-I); }
+[data-cat="D"] { --cat: var(--cat-D); }
 
 .nm { flex: 1; min-inline-size: 0; }
 .st { font-size: 0.82rem; white-space: nowrap; color: var(--muted); }
