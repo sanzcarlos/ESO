@@ -16,7 +16,7 @@ Producción (se publica en dos plataformas a la vez):
 | `index.html`, `styles.css`, `script.js` | Landing page |
 | `vendor/` | Dependencias locales (polyfill de popover), para funcionar sin conexión |
 | `Geo/` | Aplicaciones de Geografía (selector de continentes y quiz del mapa de Europa, África y América). Ver `Geo/README.md` |
-| `Ingles/` | Quiz de vocabulario de inglés contra el reloj (Unit 4: cuerpo y salud), siempre inglés → español y escribiendo. Historial de sesión descargable/cargable. Datos en `Ingles/assets/vocab-data.js`. Incluye también 100 ejercicios de Present perfect (`present_perfect_quiz.html`, datos en `Ingles/assets/pp-data.js`) y un selector en `Ingles/index.html` |
+| `Ingles/` | Quiz de vocabulario de inglés contra el reloj (Unit 4: cuerpo y salud), siempre inglés → español y escribiendo. Historial de sesión descargable/cargable. Datos en `Ingles/assets/vocab-data.js`. Incluye también 100 ejercicios de Present perfect (`present_perfect_quiz.html`, datos en `Ingles/assets/pp-data.js`), 100 ejercicios de Present perfect y Past simple (`past_simple_quiz.html`, datos en `Ingles/assets/ps-data.js`) y un selector en `Ingles/index.html` |
 | `_headers` | Cabeceras de seguridad y de caché para Cloudflare |
 | `vercel.json` | Las mismas cabeceras para Vercel (Vercel ignora `_headers`) |
 

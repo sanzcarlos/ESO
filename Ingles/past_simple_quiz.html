@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="100 ejercicios de Present perfect y Past simple para 1º de ESO: corrige frases, elige la forma correcta y completa, contra el reloj.">
+  <title>Present perfect y Past simple: 100 ejercicios – ESO Interactiva</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="assets/vocab-quiz.css">
+  <link rel="stylesheet" href="assets/pp-quiz.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">ESO<span>Interactiva</span></a>
+      <nav aria-label="Migas de pan" class="crumbs">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li><a href="index.html">Inglés</a></li>
+          <li aria-current="page">Present perfect y Past simple</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- 1. Configuración -->
+    <section id="setup" class="page-hero" aria-labelledby="t-setup">
+      <p class="eyebrow">Inglés · Unit 4 · Grammar test</p>
+      <h1 id="t-setup">Present perfect y Past simple</h1>
+      <p class="lead">
+        <strong id="total-ex">100</strong> ejercicios para decidir cuándo usar el <em>present perfect</em> y cuándo el <em>past simple</em>.
+        Respóndelos contra el reloj y revisa tu evolución en el historial.
+      </p>
+
+      <form id="setup-form" class="panel" novalidate>
+        <fieldset>
+          <legend>Tipo de ejercicio</legend>
+          <div class="options" id="type-options"></div>
+          <p class="hint" id="type-count" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Número de ejercicios</legend>
+          <div class="options">
+            <label><input type="radio" name="count" value="10" checked> 10</label>
+            <label><input type="radio" name="count" value="20"> 20</label>
+            <label><input type="radio" name="count" value="50"> 50</label>
+            <label><input type="radio" name="count" value="all"> Todos</label>
+          </div>
+          <p class="hint" id="time-info" aria-live="polite"></p>
+        </fieldset>
+
+        <p class="actions">
+          <button class="btn btn-primary" type="submit">Empezar</button>
+          <button class="btn btn-secondary" type="button" id="open-history-setup">📈 Historial</button>
+          <a class="btn btn-secondary" href="present_perfect_quiz.html">Present perfect</a>
+        </p>
+        <p class="error" id="setup-error" role="alert" hidden>Elige al menos un tipo de ejercicio.</p>
+      </form>
+
+      <details class="panel help-box">
+        <summary>Recuerda</summary>
+        <ul>
+          <li><strong>Past simple:</strong> acción terminada en un momento concreto del pasado (<em>I won a prize last year</em>). Señales: <em>yesterday, last week, ago, in 2019</em>.</li>
+          <li><strong>Present perfect:</strong> experiencias sin decir cuándo (<em>I've broken my leg twice</em>), resultados en el presente (<em>She's lost her textbook</em>) y situaciones que continúan (<em>Helen's been a doctor for ten years</em>).</li>
+          <li><strong>Nunca</strong> uses <em>have/has</em> con <em>yesterday, last year, ago</em> o <em>When...?</em>.</li>
+          <li>Past simple: <em>did / didn't</em> + verbo en infinitivo (<em>Did you go?</em>). Present perfect: <em>have/has</em> + participio.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 2. Cuestionario -->
+    <section id="quiz" aria-labelledby="t-quiz" hidden>
+      <h2 class="visually-hidden" id="t-quiz">Ejercicios</h2>
+      <div class="quiz-card panel">
+        <div class="quiz-top">
+          <span id="progress-text">Ejercicio 1 de 10</span>
+          <output id="timer" class="timer" role="timer" aria-label="Tiempo restante">05:00</output>
+        </div>
+        <progress id="progress" max="10" value="0" aria-label="Ejercicios respondidos"></progress>
+
+        <p class="chip" id="q-topic"></p>
+        <form id="answer-form" autocomplete="off">
+          <p class="q-instr" id="q-instr"></p>
+          <div id="note" class="note" hidden></div>
+          <p class="q-sentence" id="q-text" lang="en"></p>
+
+          <div id="choice-area" class="options choice-area" role="radiogroup" aria-labelledby="q-instr q-text" lang="en"></div>
+
+          <input id="answer" type="text" lang="en" autocapitalize="none" autocorrect="off" spellcheck="false"
+                 enterkeyhint="next" aria-labelledby="q-instr q-text" hidden>
+
+          <p class="actions">
+            <button class="btn btn-secondary" type="button" id="prev">← Anterior</button>
+            <button class="btn btn-primary" type="submit" id="next">Siguiente →</button>
+            <button class="btn btn-end" type="button" id="finish">Terminar</button>
+          </p>
+        </form>
+
+        <nav class="qnav" aria-label="Ir a un ejercicio">
+          <ol id="qnav-list"></ol>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 3. Resultados -->
+    <section id="results" aria-labelledby="t-results" hidden>
+      <h2 id="t-results" tabindex="-1">Resultado</h2>
+      <div class="panel results-card">
+        <p class="big-score"><span id="res-score">0/0</span> <small id="res-pct"></small></p>
+        <p id="res-msg" class="lead"></p>
+        <p id="res-time" class="hint"></p>
+
+        <div class="table-wrap" role="region" aria-labelledby="res-caption" tabindex="0">
+          <table>
+            <caption id="res-caption" class="visually-hidden">Corrección de todos los ejercicios</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ejercicio</th>
+                <th scope="col">Tu respuesta</th>
+                <th scope="col">Correcta</th>
+                <th scope="col">Resultado</th>
+              </tr>
+            </thead>
+            <tbody id="res-body"></tbody>
+          </table>
+        </div>
+
+        <p class="actions">
+          <button class="btn btn-primary" type="button" id="retry-fails" hidden>Repetir los fallos</button>
+          <button class="btn btn-secondary" type="button" id="again">Nuevo cuestionario</button>
+          <button class="btn btn-secondary" type="button" id="open-history-results">📈 Historial</button>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> ESO Interactiva · Aplicación web de contenidos de la ESO.</p>
+  </footer>
+
+  <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="history" class="wide" closedby="any" aria-labelledby="history-title">
+    <h1 id="history-title">Historial de pruebas</h1>
+    <p class="hist-note">Se conserva solo mientras dure esta sesión del navegador; al cerrarla se pierde.
+      Descárgalo para guardarlo y cárgalo en otra sesión para seguir tu evolución.</p>
+    <p id="hist-summary" class="hist-summary"></p>
+    <div id="hist-chart" class="hist-chart"></div>
+    <div id="hist-table" class="hist-table" role="region" aria-labelledby="hist-caption" tabindex="0"></div>
+    <p id="hist-status" class="hist-status" role="status"></p>
+    <form method="dialog" class="dlg-actions">
+      <button id="histDownload" class="btn btn-primary" type="button">⬇ Descargar</button>
+      <button id="histLoad" class="btn btn-primary" type="button">⬆ Cargar</button>
+      <button id="histClear" class="btn btn-end" type="button">Borrar</button>
+      <button id="histClose" class="btn btn-secondary" value="close" autofocus>Cerrar</button>
+    </form>
+    <input id="histFile" type="file" accept=".json,application/json" hidden>
+  </dialog>
+
+  <dialog id="confirm" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h1 id="confirm-title">¿Terminar el cuestionario?</h1>
+      <p id="confirm-text"></p>
+      <div class="dlg-actions">
+        <button class="btn btn-end" value="finish">Terminar igualmente</button>
+        <button class="btn btn-primary" value="keep" autofocus>Seguir respondiendo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/ps-data.js"></script>
+  <script src="assets/pp-quiz.js"></script>
+</body>
+</html>

@@ -2,7 +2,9 @@
 
 (() => {
   const $ = (id) => document.getElementById(id);
-  const HISTORY_KEY = "eso-ingles-pp-history";
+  const cfg = window.QUIZ_CFG || {};
+  const HISTORY_KEY = cfg.historyKey || "eso-ingles-pp-history";
+  const APP_SLUG = cfg.slug || "present-perfect";
   const HISTORY_MAX = 1000;
 
   const exercises = window.PP_EXERCISES;
@@ -31,8 +33,11 @@
   const INSTRUCTIONS = {
     choose: "Choose the correct alternative.",
     fill: "Complete the sentence with the correct form of the verb in brackets.",
-    write: "Look at the list. Write a sentence in the present perfect with already, yet or just."
+    write: "Look at the list. Write a sentence in the present perfect with already, yet or just.",
+    judge: "Is this sentence correct or not? If not, correct it."
   };
+
+  const CONTRACTIONS = [["hasn't", "has not"], ["haven't", "have not"], ["didn't", "did not"], ["wasn't", "was not"], ["weren't", "were not"]];
 
   let state = null;
   let tick = null;
@@ -107,9 +112,26 @@
     return ok;
   };
 
+  const variants = (text) => {
+    let set = [norm(text)];
+    for (const [short, full] of CONTRACTIONS) {
+      set = set.flatMap((s) => [s, s.replaceAll(short, full), s.replaceAll(full, short)]);
+    }
+    return set;
+  };
+
+  const isAnswered = (q) => (q.ex.type === "judge" ? Boolean(q.verdict) : Boolean(q.given.trim()));
+
   const prepare = (ex) => {
     if (ex.type === "choose") return { ex, accepted: new Set([norm(ex.answer)]), shown: ex.answer, given: "" };
-    if (ex.type === "fill") return { ex, accepted: new Set(ex.answers.map(norm)), shown: ex.answers[0], given: "" };
+    if (ex.type === "fill") return { ex, accepted: new Set(ex.answers.flatMap(variants)), shown: ex.answers[0], given: "" };
+    if (ex.type === "judge") {
+      return {
+        ex, verdict: "", given: "",
+        accepted: new Set((ex.fixes || []).flatMap(variants)),
+        shown: ex.correct ? "✔ Correct" : `✘ Not correct → ${ex.fixes[0]}`
+      };
+    }
     return { ex, accepted: acceptedWrite(ex), shown: canonicalWrite(ex), given: "" };
   };
 
@@ -121,7 +143,8 @@
 
   const exerciseText = (ex) => {
     if (ex.type === "write") return `${listOwner(ex)}: ${ex.task} ${writeStatusMark(ex)}${ex.when ? ` — ${ex.when}!` : ""}`;
-    return ex.q.replace("___", "_____");
+    if (ex.type === "judge") return ex.q;
+    return ex.q.replaceAll("___", "_____");
   };
 
   /* ---------- Configuración ---------- */
@@ -284,11 +307,11 @@
     announce(`Cuestionario iniciado: ${items.length} ejercicios, ${fmtTime(limit)} de tiempo.`);
   };
 
-  const answeredCount = () => state.items.filter((q) => q.given.trim()).length;
+  const answeredCount = () => state.items.filter(isAnswered).length;
 
   const updateNav = () => {
     [...els.qnav.querySelectorAll(".qdot")].forEach((b, i) => {
-      const done = Boolean(state.items[i].given.trim());
+      const done = isAnswered(state.items[i]);
       b.classList.toggle("is-done", done);
       b.setAttribute("aria-label", `Ejercicio ${i + 1}${done ? ", respondido" : ", sin responder"}`);
       if (i === state.index) b.setAttribute("aria-current", "step");
@@ -299,9 +322,12 @@
   };
 
   const renderSentence = (text) => {
-    const [before, after = ""] = text.split("___");
-    els.qText.replaceChildren(before, h("span", { className: "blank", "aria-hidden": "true" }, "\u00a0"), after);
-    els.qText.setAttribute("aria-label", text.replace("___", "blank"));
+    const parts = text.split("___");
+    const nodes = parts.flatMap((part, i) => (i < parts.length - 1
+      ? [part, h("span", { className: "blank", "aria-hidden": "true" }, "\u00a0")]
+      : [part]));
+    els.qText.replaceChildren(...nodes);
+    els.qText.setAttribute("aria-label", text.replaceAll("___", "blank"));
   };
 
   const renderNote = (ex) => {
@@ -325,8 +351,9 @@
     els.qTopic.textContent = ex.topic;
     els.qInstr.textContent = INSTRUCTIONS[ex.type];
     els.note.hidden = true;
-    els.choiceArea.hidden = ex.type !== "choose";
-    els.answer.hidden = ex.type === "choose";
+    const isChoice = ex.type === "choose" || ex.type === "judge";
+    els.choiceArea.hidden = !isChoice;
+    els.answer.hidden = ex.type === "choose" || (ex.type === "judge" && item.verdict !== "ko");
     els.prev.disabled = state.index === 0;
     els.next.hidden = last;
 
@@ -336,23 +363,30 @@
       els.qText.removeAttribute("aria-label");
       els.answer.setAttribute("aria-labelledby", "q-instr note");
       els.answer.placeholder = "Escribe la frase completa";
+    } else if (ex.type === "judge") {
+      els.qText.textContent = ex.q;
+      els.qText.removeAttribute("aria-label");
+      els.answer.setAttribute("aria-labelledby", "q-instr q-text");
+      els.answer.placeholder = "Escribe la frase corregida";
     } else {
       renderSentence(ex.q);
       els.answer.setAttribute("aria-labelledby", "q-instr q-text");
       els.answer.placeholder = "";
     }
 
-    if (ex.type === "choose") {
-      els.choiceArea.replaceChildren(...ex.options.map((opt) => {
-        const input = h("input", { type: "radio", name: "opt", value: opt, checked: item.given === opt });
-        return h("label", {}, input, ` ${opt}`);
+    if (isChoice) {
+      const opts = ex.type === "judge"
+        ? [["ok", "✔ Correct"], ["ko", "✘ Not correct"]]
+        : ex.options.map((o) => [o, o]);
+      els.choiceArea.replaceChildren(...opts.map(([val, label]) => {
+        const checked = ex.type === "judge" ? item.verdict === val : item.given === val;
+        return h("label", {}, h("input", { type: "radio", name: "opt", value: val, checked }), ` ${label}`);
       }));
-    } else {
-      els.answer.value = item.given;
     }
+    if (ex.type !== "choose") els.answer.value = item.given;
     updateNav();
     if (focus) {
-      const target = ex.type === "choose" ? (els.choiceArea.querySelector("input:checked") || els.choiceArea.querySelector("input")) : els.answer;
+      const target = isChoice ? (els.choiceArea.querySelector("input:checked") || els.choiceArea.querySelector("input")) : els.answer;
       target.focus({ preventScroll: true });
     }
   };
@@ -397,7 +431,9 @@
 
     const cats = {};
     for (const q of state.items) {
-      q.ok = q.accepted.has(norm(q.given));
+      q.ok = q.ex.type === "judge"
+        ? (q.ex.correct ? q.verdict === "ok" : q.verdict === "ko" && q.accepted.has(norm(q.given)))
+        : q.accepted.has(norm(q.given));
       cats[q.ex.type] ??= [0, 0];
       cats[q.ex.type][1]++;
       if (q.ok) cats[q.ex.type][0]++;
@@ -419,7 +455,7 @@
     els.resScore.textContent = `${state.ok}/${total}`;
     els.resPct.textContent = `(${pct}%)`;
     els.resMsg.textContent =
-      pct === 100 ? "¡Perfecto! Dominas el present perfect." :
+      pct === 100 ? (cfg.perfectMsg || "¡Perfecto! Dominas el present perfect.") :
       pct >= 80 ? "¡Muy bien! Repasa los pocos fallos." :
       pct >= 50 ? "Vas por buen camino. Repasa los fallos y repite." :
       "Necesitas repasar más. Vuelve a intentarlo.";
@@ -428,8 +464,11 @@
       : `Tiempo empleado: ${fmtTime(state.used)} de ${fmtTime(state.limit)}.`;
 
     els.resBody.replaceChildren(...state.items.map((q) => {
-      const given = q.given.trim();
-      const status = q.ok ? "✔ Correcto" : given ? "✘ Incorrecto" : "— Sin responder";
+      const typed = q.given.trim();
+      const given = q.ex.type === "judge"
+        ? (q.verdict === "ok" ? "✔ Correct" : q.verdict === "ko" ? `✘ Not correct${typed ? ` → ${typed}` : ""}` : "")
+        : typed;
+      const status = q.ok ? "✔ Correcto" : isAnswered(q) ? "✘ Incorrecto" : "— Sin responder";
       return h("tr", { className: q.ok ? "is-right" : "is-wrong" },
         h("th", { scope: "row", lang: "en", textContent: exerciseText(q.ex) }),
         h("td", { lang: "en", textContent: given || "—" }),
@@ -462,7 +501,14 @@
 
   els.choiceArea.addEventListener("change", (e) => {
     if (!state || state.finished || !(e.target instanceof HTMLInputElement)) return;
-    state.items[state.index].given = e.target.value;
+    const item = state.items[state.index];
+    if (item.ex.type === "judge") {
+      item.verdict = e.target.value;
+      els.answer.hidden = item.verdict !== "ko";
+      if (!els.answer.hidden) els.answer.value = item.given;
+    } else {
+      item.given = e.target.value;
+    }
     updateNav();
   });
 
@@ -501,9 +547,9 @@
 
   els.histDownload.addEventListener("click", () => {
     const list = loadHistory();
-    const payload = { app: "eso-ingles-present-perfect-quiz", version: 1, exported: new Date().toISOString(), attempts: list };
+    const payload = { app: `eso-ingles-${APP_SLUG}-quiz`, version: 1, exported: new Date().toISOString(), attempts: list };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-    const a = h("a", { href: url, download: `eso-ingles-present-perfect-historial-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = h("a", { href: url, download: `eso-ingles-${APP_SLUG}-historial-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.append(a);
     a.click();
     a.remove();
