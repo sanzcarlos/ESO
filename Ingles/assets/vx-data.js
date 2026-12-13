@@ -96,7 +96,7 @@ window.PP_SECONDS = { vowels: 20, health: 30, compound: 20 };
   hp("I have a dull ___ in my back after sitting all day.", "ache", "pain");
 
   /* ---- Sustantivos compuestos ---- */
-  const cn = (topic, q, ...answers) => list.push({ type: "compound", topic, q, answers });
+  const cn = (_group, q, ...answers) => list.push({ type: "compound", topic: "Compound nouns", q, answers });
 
   cn("wheelchair", "If you can't walk, we'll find you a wheel___.", "chair");
   cn("wheelchair", "My grandfather can't walk, so he uses a ___chair.", "wheel");
