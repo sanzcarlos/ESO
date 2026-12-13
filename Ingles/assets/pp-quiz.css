@@ -1,0 +1,55 @@
+/* Extras del cuestionario de Present perfect. Se carga después de vocab-quiz.css. */
+
+.q-instr { margin: 0 0 0.5rem; color: var(--muted); font-weight: 600; }
+.q-sentence {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-block: 0.25rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.q-sentence:empty { display: none; }
+
+.blank {
+  display: inline-block;
+  min-inline-size: 4.5rem;
+  border-block-end: 3px solid var(--brand);
+  margin-inline: 0.15rem;
+  color: var(--brand);
+}
+
+.choice-area { justify-content: center; }
+.choice-area label { font-size: 1.15rem; font-weight: 700; }
+
+#answer { margin-block-end: 0.5rem; }
+
+/* Nota amarilla con la lista de tareas, como en el libro */
+.note {
+  max-inline-size: 26rem;
+  margin: 0 auto 1rem;
+  padding: 0.9rem 1.2rem;
+  text-align: start;
+  font-size: 1.15rem;
+  color: #3b3200;
+  background: #fff3a8;
+  border: 2px solid #e2cf52;
+  border-radius: 0.6rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+.note p { margin: 0; }
+.note .who { font-weight: 800; margin-block-end: 0.25rem; }
+.note .task { font-style: italic; }
+.note .mark { font-weight: 800; white-space: nowrap; }
+.note .mark.yes { color: #0b5d1e; }
+.note .mark.no { color: #a11; }
+.note .when { font-style: italic; }
+.note-key { max-inline-size: 26rem; margin: 0 auto 0.75rem; font-size: 0.85rem; color: var(--muted); }
+
+.qdot { inline-size: 2.2rem; block-size: 2.2rem; font-size: 0.8rem; }
+
+.help-box summary { cursor: pointer; font-weight: 700; }
+.help-box ul { margin: 0.75rem 0 0; padding-inline-start: 1.25rem; }
+.help-box li { margin-block: 0.4rem; }
+
+.results-card td, .results-card th { vertical-align: top; }
+.results-card td.ans { font-weight: 700; }

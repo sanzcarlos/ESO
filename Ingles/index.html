@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Quizzes de Inglés para 1º de ESO: vocabulario de cuerpo y salud y ejercicios de Present perfect contra el reloj.">
+  <title>Quizzes de Inglés – ESO Interactiva</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="assets/vocab-quiz.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="../index.html">ESO<span>Interactiva</span></a>
+      <nav aria-label="Migas de pan" class="crumbs">
+        <ol>
+          <li><a href="../index.html">Inicio</a></li>
+          <li aria-current="page">Inglés</li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="page-hero" aria-labelledby="t-ingles">
+      <p class="eyebrow">Inglés · Unit 4</p>
+      <h1 id="t-ingles">¿Qué quieres practicar?</h1>
+      <p class="lead">
+        Elige un cuestionario con tiempo y revisa tu evolución en el historial de la sesión.
+      </p>
+    </section>
+
+    <section class="subjects" aria-labelledby="t-lista">
+      <h2 id="t-lista" class="visually-hidden">Cuestionarios disponibles</h2>
+      <ul class="card-grid quiz-list">
+        <li class="card">
+          <span class="icon" aria-hidden="true">🩺</span>
+          <h3><a class="card-link" href="vocabulary_quiz.html">Vocabulario</a></h3>
+          <p>60 palabras: partes del cuerpo, problemas de salud y sustantivos compuestos. Inglés → español.</p>
+          <footer><span class="badge badge-ok">Disponible</span></footer>
+        </li>
+
+        <li class="card">
+          <span class="icon" aria-hidden="true">⏳</span>
+          <h3><a class="card-link" href="present_perfect_quiz.html">Present perfect</a></h3>
+          <p>100 ejercicios: ever, never, for, since, already, yet y just.</p>
+          <footer><span class="badge badge-ok">Disponible</span></footer>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year">2026</span> ESO Interactiva · Aplicación web de contenidos de la ESO.</p>
+  </footer>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
