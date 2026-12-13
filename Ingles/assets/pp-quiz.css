@@ -53,3 +53,7 @@
 
 .results-card td, .results-card th { vertical-align: top; }
 .results-card td.ans { font-weight: 700; }
+
+/* Recuadro de palabras (Vocabulary test) y vocales que faltan */
+.note.bank { max-inline-size: 34rem; text-align: center; background: color-mix(in oklab, var(--brand) 10%, var(--surface)); color: var(--text); border-color: var(--line); box-shadow: none; font-weight: 700; }
+.q-sentence.spelling { font-size: clamp(2rem, 9vw, 3.2rem); letter-spacing: 0.12em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }

@@ -34,7 +34,10 @@
     choose: "Choose the correct alternative.",
     fill: "Complete the sentence with the correct form of the verb in brackets.",
     write: "Look at the list. Write a sentence in the present perfect with already, yet or just.",
-    judge: "Is this sentence correct or not? If not, correct it."
+    judge: "Is this sentence correct or not? If not, correct it.",
+    vowels: "Complete the parts of the body with the correct vowels. Write the whole word.",
+    health: "Complete the sentence with one of these words.",
+    compound: "Complete the compound noun."
   };
 
   const CONTRACTIONS = [["hasn't", "has not"], ["haven't", "have not"], ["didn't", "did not"], ["wasn't", "was not"], ["weren't", "were not"]];
@@ -124,7 +127,9 @@
 
   const prepare = (ex) => {
     if (ex.type === "choose") return { ex, accepted: new Set([norm(ex.answer)]), shown: ex.answer, given: "" };
-    if (ex.type === "fill") return { ex, accepted: new Set(ex.answers.flatMap(variants)), shown: ex.answers[0], given: "" };
+    if (ex.type !== "choose" && ex.type !== "judge" && ex.type !== "write") {
+      return { ex, accepted: new Set(ex.answers.flatMap(variants)), shown: ex.answers[0], given: "" };
+    }
     if (ex.type === "judge") {
       return {
         ex, verdict: "", given: "",
@@ -331,6 +336,7 @@
   };
 
   const renderNote = (ex) => {
+    els.note.className = "note";
     const mark = writeStatusMark(ex);
     const yes = mark === "✓";
     els.note.replaceChildren(
@@ -344,12 +350,19 @@
     els.note.hidden = false;
   };
 
+  const renderBank = (ex) => {
+    els.note.className = "note bank";
+    els.note.replaceChildren(h("p", {}, ex.bank.join(" • ")));
+    els.note.hidden = false;
+  };
+
   const renderQuestion = (focus = true) => {
     const item = state.items[state.index];
     const ex = item.ex;
     const last = state.index === state.items.length - 1;
     els.qTopic.textContent = ex.topic;
-    els.qInstr.textContent = INSTRUCTIONS[ex.type];
+    els.qInstr.textContent = ex.instr || INSTRUCTIONS[ex.type];
+    els.qText.classList.toggle("spelling", ex.type === "vowels");
     els.note.hidden = true;
     const isChoice = ex.type === "choose" || ex.type === "judge";
     els.choiceArea.hidden = !isChoice;
@@ -370,8 +383,13 @@
       els.answer.placeholder = "Escribe la frase corregida";
     } else {
       renderSentence(ex.q);
-      els.answer.setAttribute("aria-labelledby", "q-instr q-text");
-      els.answer.placeholder = "";
+      if (ex.bank) {
+        renderBank(ex);
+        els.answer.setAttribute("aria-labelledby", "q-instr note q-text");
+      } else {
+        els.answer.setAttribute("aria-labelledby", "q-instr q-text");
+      }
+      els.answer.placeholder = ex.type === "vowels" ? "Escribe la palabra completa" : "";
     }
 
     if (isChoice) {
